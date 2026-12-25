@@ -1,0 +1,12 @@
+# Allow Google search and Google AdSense review/ad crawlers
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: *
+Allow: /
+
+# Replace YOURDOMAIN.com with your live custom domain upon launch
+Sitemap: https://YOURDOMAIN.com/sitemap.xml

@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  --studio-bg: #f6f4ef;
+  --studio-surface: #ffffff;
+  --studio-surface-subtle: #faf9f6;
+  --studio-border: #e5e2d9;
+  --studio-border-strong: #cfc9bc;
+  --studio-ink: #18181b;
+  --studio-muted: #5c5952;
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-soft: #eef2ff;
+  --brand-accent: #f97316;
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--studio-bg);
+    color: var(--studio-ink);
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    accent-color: var(--brand-primary);
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-grid-bg {
+  background-color: #eeece5;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(24, 24, 27, 0.085) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.studio-panel {
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -16px rgba(24, 24, 27, 0.12);
+}
+
+.isolate-layout {
+  contain: layout style paint;
+}
+
+@supports (content-visibility: auto) {
+  .guide-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+  }
+}
+
+@supports not (content-visibility: auto) {
+  .guide-section {
+    contain: layout style paint;
+  }
+}
+
+/* Polished accessible range inputs */
+input[type='range'].studio-range {
+  width: 100%;
+  height: 1.25rem;
+  cursor: pointer;
+  accent-color: var(--brand-primary);
+}
+
+@supports not (accent-color: #4f46e5) {
+  input[type='range'].studio-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  input[type='range'].studio-range::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    background: #d4d4d8;
+    border-radius: 999px;
+  }
+  input[type='range'].studio-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+  }
+  input[type='range'].studio-range::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    background: #d4d4d8;
+    border-radius: 999px;
+  }
+  input[type='range'].studio-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 50%;
+    background: var(--brand-primary);
+  }
+}
+
+/* Native accordion polish */
+details.studio-faq > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+}
+
+details.studio-faq > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.studio-faq > summary::after {
+  content: '+';
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--studio-muted);
+  transition: transform 0.2s ease;
+}
+
+details.studio-faq[open] > summary::after {
+  content: '−';
+  color: var(--brand-primary);
+}
+
+/* Custom subtle scrollbars */
+.thin-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #d6d1c6;
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: #b5ae9f;
+}
+
+/* Direct browser print fallback (exact page feel) */
+@media print {
+  header,
+  aside,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
