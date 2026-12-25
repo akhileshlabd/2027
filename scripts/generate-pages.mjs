@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,14 +6,21 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const PUBLIC_DIR = join(ROOT, 'public');
 
-// Update these two values before deploying to your custom .com domain and applying to AdSense.
+// Single source of truth: edit /site.config.json before launching on your .com domain.
+const rawConfig = JSON.parse(await readFile(join(ROOT, 'site.config.json'), 'utf8'));
 const SITE = {
-  name: 'SlipCraft Studio',
-  domain: 'https://YOURDOMAIN.com',
-  email: 'hello@YOURDOMAIN.com',
-  adsenseClientId: 'ca-pub-0000000000000000',
-  lastUpdated: '2026-12-26',
-  lastUpdatedLabel: 'December 2026',
+  name: rawConfig.siteName,
+  shortName: rawConfig.shortName || rawConfig.siteName,
+  tagline: rawConfig.tagline,
+  domain: rawConfig.domain.replace(/\/+$/, ''),
+  email: rawConfig.contactEmail,
+  adsenseEnabled: Boolean(rawConfig.adsenseEnabled),
+  adsenseClientId: rawConfig.adsenseClientId,
+  adSlots: rawConfig.adSlots || {},
+  themeColor: rawConfig.themeColor || '#4f46e5',
+  backgroundColor: rawConfig.backgroundColor || '#f6f4ef',
+  lastUpdated: rawConfig.lastUpdatedIso,
+  lastUpdatedLabel: rawConfig.lastPolicyUpdate,
 };
 
 const GUIDE_LINKS = [
@@ -145,19 +152,36 @@ function renderPage(page) {
 
   const footerGuides = GUIDE_LINKS.map((g) => `<a href="${g.href}">${g.label}</a>`).join('\n        ');
   const footerPolicies = POLICY_LINKS.map((p) => `<a href="${p.href}">${p.label}</a>`).join('\n        ');
+  const ogImage = `${SITE.domain}/og-image.png`;
+  const adsenseHead = SITE.adsenseEnabled
+    ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClientId}" crossorigin="anonymous"></script>`
+    : `<!-- Google AdSense disabled in site.config.json (set adsenseEnabled: true after approval) -->`;
+
+  const renderAdSlot = (slotId, format = 'auto', minHeight = 110) => {
+    if (!SITE.adsenseEnabled || !slotId) return '';
+    return `<aside aria-label="Advertisement" class="ad-slot" style="min-height:${minHeight}px">
+        <span class="ad-slot-label">Advertisement</span>
+        <ins
+          class="adsbygoogle"
+          style="display:block;width:100%"
+          data-ad-client="${SITE.adsenseClientId}"
+          data-ad-slot="${slotId}"
+          data-ad-format="${format}"
+          data-full-width-responsive="true"
+        ></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </aside>`;
+  };
+
+  const topAdHtml = !isPolicy ? renderAdSlot(SITE.adSlots.guideTop, 'horizontal', 100) : '';
+  const bottomAdHtml = !isPolicy ? renderAdSlot(SITE.adSlots.guideBottom, 'auto', 120) : '';
 
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Google AdSense: Uncomment after domain approval and replace ca-pub ID
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClientId}"
-      crossorigin="anonymous"
-    ></script>
-    -->
+    ${adsenseHead}
     <title>${escapeAttr(page.title)}</title>
     <meta name="description" content="${escapeAttr(page.description)}" />
     <link rel="canonical" href="${escapeAttr(canonical)}" />
@@ -165,8 +189,14 @@ function renderPage(page) {
     <meta property="og:description" content="${escapeAttr(page.description)}" />
     <meta property="og:type" content="${isPolicy ? 'website' : 'article'}" />
     <meta property="og:url" content="${escapeAttr(canonical)}" />
+    <meta property="og:image" content="${escapeAttr(ogImage)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="twitter:image" content="${escapeAttr(ogImage)}" />
+    <meta name="theme-color" content="${SITE.themeColor}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -219,9 +249,13 @@ function renderPage(page) {
         </div>
       </section>
 
+      ${topAdHtml}
+
       <article class="article-card">
         ${page.bodyHtml}
       </article>
+
+      ${bottomAdHtml}
 
       ${relatedHtml}
     </main>
@@ -852,7 +886,7 @@ async function main() {
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Replace YOURDOMAIN.com with your live custom domain before submitting to Search Console -->
+  <!-- Generated automatically from site.config.json -->
 ${urls
   .map(
     (u) => `  <url>
@@ -866,8 +900,118 @@ ${urls
 </urlset>
 `;
 
+  const robotsTxt = `# Allow Google search and Google AdSense review/ad crawlers
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: *
+Allow: /
+
+# Generated automatically from site.config.json
+Sitemap: ${SITE.domain}/sitemap.xml
+`;
+
+  const pubId = String(SITE.adsenseClientId || 'ca-pub-0000000000000000').replace(/^ca-/, '');
+  const adsTxt = `# Google AdSense Authorized Digital Sellers (ads.txt)
+# Generated automatically from site.config.json
+google.com, ${pubId}, DIRECT, f08c47fec0942fa0
+`;
+
+  const manifestObj = {
+    name: `${SITE.name} — Kids Name Slip Maker`,
+    short_name: SITE.shortName,
+    description:
+      'Free client-side kids name slip and exact-size sticker sheet maker with 20 international themes, school bulk CSV mode, 300 DPI PDF export, and zero uploads.',
+    start_url: '/',
+    display: 'standalone',
+    background_color: SITE.backgroundColor,
+    theme_color: SITE.themeColor,
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    ],
+  };
+
+  const footerGuides = GUIDE_LINKS.map((g) => `<a href="${g.href}">${g.label}</a>`).join('\n        ');
+  const footerPolicies = POLICY_LINKS.map((p) => `<a href="${p.href}">${p.label}</a>`).join('\n        ');
+  const notFoundHtml = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Page Not Found — ${escapeAttr(SITE.name)}</title>
+    <meta name="theme-color" content="${SITE.themeColor}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/pages.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>
+            <span class="brand-title">${SITE.name}</span>
+            <span class="brand-sub">100% Local • Exact-Size Print Studio</span>
+          </span>
+        </a>
+        <nav class="header-nav" aria-label="Primary navigation">
+          <a href="/">Studio</a>
+          <a href="/bulk-school-name-slips/">Bulk Schools</a>
+          <a href="/about/">About</a>
+          <a href="/" class="btn btn-primary btn-sm">Open Studio</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container page-main">
+      <section class="hero-card" style="text-align:center">
+        <p class="eyebrow">404 • Page not found</p>
+        <h1>That page slipped off the sheet</h1>
+        <p class="lead" style="margin-inline:auto">The link may have moved or been mistyped. Jump straight back into the free sticker studio or explore one of our print guides below.</p>
+        <div class="hero-actions" style="justify-content:center">
+          <a href="/" class="btn btn-primary">Open SlipCraft Studio →</a>
+          <a href="/bulk-school-name-slips/" class="btn btn-secondary">School Bulk CSV Mode</a>
+        </div>
+      </section>
+      <section class="related-section" aria-label="Popular guides">
+        <h2>Popular printing guides</h2>
+        <div class="related-grid">
+          ${GUIDE_LINKS.slice(0, 3)
+            .map(
+              (item) => `<a class="related-card" href="${item.href}">
+            <strong>${item.label}</strong>
+            <span>${item.short}</span>
+          </a>`
+            )
+            .join('\n          ')}
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <nav class="footer-nav" aria-label="Printing guides">
+        ${footerGuides}
+        </nav>
+        <nav class="footer-nav footer-policies" aria-label="Site information and policies">
+        ${footerPolicies}
+        </nav>
+        <p class="footer-brand">${SITE.name} — Kids Name Slip &amp; Exact-Size Sticker Sheet Maker</p>
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+
   await writeFile(join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
-  console.log(`Generated ${PAGES.length} static pages and updated public/sitemap.xml (${urls.length} URLs).`);
+  await writeFile(join(PUBLIC_DIR, 'robots.txt'), robotsTxt, 'utf8');
+  await writeFile(join(PUBLIC_DIR, 'ads.txt'), adsTxt, 'utf8');
+  await writeFile(join(PUBLIC_DIR, 'manifest.webmanifest'), `${JSON.stringify(manifestObj, null, 2)}\n`, 'utf8');
+  await writeFile(join(PUBLIC_DIR, '404.html'), notFoundHtml, 'utf8');
+  console.log(`Generated ${PAGES.length} static pages, 404.html, sitemap.xml (${urls.length} URLs), robots.txt, ads.txt & manifest.webmanifest from site.config.json.`);
 }
 
 main().catch((err) => {

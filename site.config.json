@@ -1,0 +1,20 @@
+{
+  "siteName": "SlipCraft Studio",
+  "shortName": "SlipCraft",
+  "tagline": "Free International Kids Name Slip & Exact-Size Sticker Sheet Maker",
+  "domain": "https://YOURDOMAIN.com",
+  "contactEmail": "hello@YOURDOMAIN.com",
+  "lastPolicyUpdate": "December 2026",
+  "lastUpdatedIso": "2026-12-26",
+  "themeColor": "#4f46e5",
+  "backgroundColor": "#f6f4ef",
+  "adsenseEnabled": false,
+  "adsenseClientId": "ca-pub-0000000000000000",
+  "adSlots": {
+    "belowWorkspace": "0000000001",
+    "midGuide": "0000000002",
+    "bottomGuide": "0000000003",
+    "guideTop": "0000000004",
+    "guideBottom": "0000000005"
+  }
+}

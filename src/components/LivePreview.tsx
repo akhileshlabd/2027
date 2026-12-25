@@ -12,7 +12,7 @@ import {
   MousePointerClick,
 } from 'lucide-react';
 import type { ComputedLayout, LabelHitBox, LabelRegionKind, ProjectState } from '../types';
-import { buildSiblingProject, drawLabelToCanvas } from '../lib/labelCanvas';
+import { buildQrPayload, buildSiblingProject, drawLabelToCanvas, getQrCanvas } from '../lib/labelCanvas';
 import { computeComboLayout } from '../lib/comboLayout';
 import { formatMm, getRawSheetSizeMm, getSlotSubjectList } from '../lib/sheetLayout';
 import { MockupPreview } from './MockupPreview';
@@ -60,6 +60,44 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   const [showGuides, setShowGuides] = useState(true);
   const [sheetPageIdx, setSheetPageIdx] = useState(0);
   const [previewKid, setPreviewKid] = useState<0 | 1>(0);
+  const [siblingQrCanvas, setSiblingQrCanvas] = useState<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!project.sibling.enabled || !project.fields.showQr) {
+      setSiblingQrCanvas(null);
+      return;
+    }
+    const sibProj = buildSiblingProject(project);
+    getQrCanvas(buildQrPayload(sibProj), '#18181B').then((c) => {
+      if (!cancelled) setSiblingQrCanvas(c);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    project.sibling.enabled,
+    project.sibling.name,
+    project.sibling.className,
+    project.sibling.section,
+    project.sibling.rollNo,
+    project.sibling.school,
+    project.fields.showQr,
+    project.fields.qrMode,
+    project.fields.qrCustomValue,
+    project.fields.classLabel,
+    project.fields.sectionLabel,
+    project.fields.rollLabel,
+    project.fields.extraLabel,
+    project.fields.extraValue,
+    project.fields.showExtra,
+    project.fields.phone,
+    project.fields.phoneLabel,
+    project.fields.showClass,
+    project.fields.showSection,
+    project.fields.showRollNo,
+    project.fields.showSchool,
+  ]);
 
   const pages = getSlotSubjectList(
     project.fields.subjectMode,
@@ -123,7 +161,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
         pxPerMm,
         isRound: project.sheet.isRoundLabel,
         cornerRadiusMm: project.sheet.cornerRadiusMm,
-        qrCanvas,
+        qrCanvas: previewKid === 1 && sibProject ? siblingQrCanvas : qrCanvas,
       });
 
       if (showGuides) {
@@ -175,6 +213,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
     portraitCanvas,
     originalPortraitCanvas,
     qrCanvas,
+    siblingQrCanvas,
     compareOriginal,
     showGuides,
     pages,
@@ -285,7 +324,12 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
               pxPerMm: Math.max(2.6, pxPerMm * 1.15),
               isRound: slot.isRound,
               cornerRadiusMm: slot.cornerRadiusMm,
-              qrCanvas: slot.kind === 'notebook' ? qrCanvas : null,
+              qrCanvas:
+                slot.kind === 'notebook'
+                  ? slot.siblingIndex === 1 && sibProject
+                    ? siblingQrCanvas
+                    : qrCanvas
+                  : null,
             });
             cache.set(key, lc);
           }
@@ -382,7 +426,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
             pxPerMm: Math.max(2.6, pxPerMm * 1.15),
             isRound: project.sheet.isRoundLabel,
             cornerRadiusMm: project.sheet.cornerRadiusMm,
-            qrCanvas,
+            qrCanvas: isSib && sibProject ? siblingQrCanvas : qrCanvas,
           });
           cache.set(cacheKey, lc);
         }
@@ -467,7 +511,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [viewMode, project, layout, combo, portraitCanvas, siblingPortraitCanvas, qrCanvas, pages, safePageIdx, rawSheet.name]);
+  }, [viewMode, project, layout, combo, portraitCanvas, siblingPortraitCanvas, qrCanvas, siblingQrCanvas, pages, safePageIdx, rawSheet.name]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (viewMode !== 'single') return;

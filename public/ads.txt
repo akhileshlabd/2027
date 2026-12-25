@@ -1,5 +1,3 @@
 # Google AdSense Authorized Digital Sellers (ads.txt)
-# Replace pub-0000000000000000 with your real Publisher ID from AdSense -> Account -> Account information
-# Example:
-# google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
+# Generated automatically from site.config.json
 google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

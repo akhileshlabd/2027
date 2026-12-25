@@ -4,6 +4,13 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const siteConfigPath = path.resolve(process.cwd(), 'site.config.json');
+const siteConfig = JSON.parse(fs.readFileSync(siteConfigPath, 'utf8')) as {
+  domain: string;
+  adsenseEnabled: boolean;
+  adsenseClientId: string;
+};
+
 function servePublicDirIndex(): Plugin {
   return {
     name: 'serve-public-dir-index',
@@ -24,8 +31,27 @@ function servePublicDirIndex(): Plugin {
   };
 }
 
+function injectSiteConfigMeta(): Plugin {
+  return {
+    name: 'inject-site-config-meta',
+    transformIndexHtml(html) {
+      const origin = siteConfig.domain.replace(/\/+$/, '');
+      const canonical = `${origin}/`;
+      const ogImage = `${origin}/og-image.png`;
+      const adsenseTag = siteConfig.adsenseEnabled
+        ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClientId}" crossorigin="anonymous"></script>`
+        : `<!-- Google AdSense disabled in site.config.json (set adsenseEnabled: true after approval) -->`;
+
+      return html
+        .replaceAll('__SITE_CANONICAL__', canonical)
+        .replaceAll('__SITE_OG_IMAGE__', ogImage)
+        .replace('<!-- __ADSENSE_SCRIPT__ -->', adsenseTag);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [servePublicDirIndex(), react(), tailwindcss()],
+  plugins: [servePublicDirIndex(), injectSiteConfigMeta(), react(), tailwindcss()],
   server: {
     host: '127.0.0.1',
     port: 5173,

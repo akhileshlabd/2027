@@ -8,5 +8,5 @@ Allow: /
 User-agent: *
 Allow: /
 
-# Replace YOURDOMAIN.com with your live custom domain upon launch
+# Generated automatically from site.config.json
 Sitemap: https://YOURDOMAIN.com/sitemap.xml

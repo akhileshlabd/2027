@@ -862,7 +862,7 @@ export const DEFAULT_PROJECT: ProjectState = {
     showSchool: true,
     showSubject: true,
     showPhone: false,
-    showYear: true,
+    showYear: false,
     showQr: false,
     qrMode: 'standard',
     qrCustomValue: '',
