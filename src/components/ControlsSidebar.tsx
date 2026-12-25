@@ -64,9 +64,9 @@ interface ControlsSidebarProps {
 }
 
 const TABS: { id: StudioTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'details', label: 'Name', icon: Type },
   { id: 'photo', label: 'Photo', icon: Camera },
   { id: 'theme', label: 'Design', icon: Palette },
-  { id: 'details', label: 'Name', icon: Type },
   { id: 'sheet', label: 'Print', icon: Printer },
 ];
 
@@ -204,11 +204,11 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
 
       {/* Clean Simple Body (Every complex option tucked inside closed Advanced!) */}
       <div className="thin-scroll flex-1 space-y-4 overflow-y-auto p-4">
-        {/* ================= STEP 1: PHOTO ================= */}
+        {/* ================= STEP 2: PHOTO (OPTIONAL) ================= */}
         {activeTab === 'photo' && (
           <>
             <p className="text-xs font-semibold text-[var(--studio-muted)]">
-              Add a smiling photo — or skip straight to Step 2 for a clean text label!
+              Add a smiling photo — or skip straight to Step 3 for a clean text label!
             </p>
 
             <input
@@ -562,7 +562,7 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
           </>
         )}
 
-        {/* ================= STEP 2: DESIGN (TEMPLATES) ================= */}
+        {/* ================= STEP 3: DESIGN (TEMPLATES) ================= */}
         {activeTab === 'theme' && (
           <>
             <TemplateGallery
@@ -575,16 +575,16 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
             />
             <button
               type="button"
-              onClick={() => onTabChange('details')}
+              onClick={() => onTabChange('sheet')}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[var(--brand-primary-hover)]"
             >
-              Next: Write Your Name
+              Next: Choose Print Size
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </>
         )}
 
-        {/* ================= STEP 3: NAME & DETAILS ================= */}
+        {/* ================= STEP 1: NAME & DETAILS ================= */}
         {activeTab === 'details' && (
           <div className="space-y-4">
             <p className="text-xs font-semibold text-[var(--studio-muted)]">
@@ -1001,10 +1001,10 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
 
             <button
               type="button"
-              onClick={() => onTabChange('sheet')}
+              onClick={() => onTabChange('photo')}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[var(--brand-primary-hover)]"
             >
-              Next: Choose Print Size
+              Next: Add Photo (Optional)
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

@@ -162,7 +162,7 @@ export function App() {
   });
   const [bulk, setBulk] = useState<BulkSettings>(loadInitialBulk);
   const [prevPhotoBeforeBg, setPrevPhotoBeforeBg] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<StudioTab>('photo');
+  const [activeTab, setActiveTab] = useState<StudioTab>('details');
   const [viewMode, setViewMode] = useState<PreviewMode>('single');
   const [portraitCanvas, setPortraitCanvas] = useState<HTMLCanvasElement | null>(null);
   const [siblingPortraitCanvas, setSiblingPortraitCanvas] = useState<HTMLCanvasElement | null>(null);
