@@ -142,6 +142,8 @@ export interface StudentFields {
   showPhone: boolean;
   showYear: boolean;
   showQr: boolean;
+  qrMode: 'standard' | 'custom';
+  qrCustomValue: string;
   fieldOrder: 'standard' | 'compact';
   labelLocale: 'intl' | 'in' | 'uk' | 'us';
   fieldStyle: FieldStyleConfig;

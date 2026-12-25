@@ -864,6 +864,8 @@ export const DEFAULT_PROJECT: ProjectState = {
     showPhone: false,
     showYear: true,
     showQr: false,
+    qrMode: 'standard',
+    qrCustomValue: '',
     fieldOrder: 'standard',
     labelLocale: 'intl',
     fieldStyle: {

@@ -61,7 +61,7 @@ export async function getQrCanvas(text: string, darkColor: string): Promise<HTML
     await QRCode.toCanvas(c, text, {
       errorCorrectionLevel: 'M',
       margin: 1,
-      width: 240,
+      width: 360,
       color: { dark: darkColor, light: '#FFFFFF' },
     });
     if (qrCache.size > 20) qrCache.clear();
@@ -1726,6 +1726,7 @@ export function drawLabelToCanvas(
     ctx.beginPath();
     ctx.roundRect(qx - mm * 0.7, qy - mm * 0.7, qrSize + mm * 1.4, qrSize + mm * 1.4, mm * 1.2);
     ctx.fill();
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(qrCanvas, qx, qy, qrSize, qrSize);
     ctx.restore();
   }
@@ -1734,6 +1735,9 @@ export function drawLabelToCanvas(
 
 export function buildQrPayload(project: ProjectState): string {
   const f = project.fields;
+  if (f.qrMode === 'custom') {
+    return (f.qrCustomValue || '').trim();
+  }
   const parts = [
     f.name.trim(),
     f.showClass && f.className.trim() ? `${f.classLabel || 'Class'}: ${f.className.trim()}` : '',

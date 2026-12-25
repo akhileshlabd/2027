@@ -400,6 +400,8 @@ export function App() {
     };
   }, [
     project.fields.showQr,
+    project.fields.qrMode,
+    project.fields.qrCustomValue,
     project.fields.name,
     project.fields.className,
     project.fields.classLabel,
