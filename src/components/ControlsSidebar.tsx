@@ -33,6 +33,7 @@ import {
 import { fromMm, toMm } from '../lib/sheetLayout';
 import { computeComboLayout } from '../lib/comboLayout';
 import { TemplateGallery } from './TemplateGallery';
+import { QrOptionsPanel } from './QrOptionsPanel';
 
 export type StudioTab = 'photo' | 'theme' | 'details' | 'sheet';
 
@@ -902,10 +903,7 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
                     <span>Show Subject</span>
                     <input type="checkbox" checked={project.fields.showSubject} onChange={(e) => onUpdateFields({ showSubject: e.target.checked })} />
                   </label>
-                  <label className="col-span-2 flex items-center justify-between rounded-lg border border-[var(--studio-border)] px-2 py-1.5">
-                    <span>Add Lost &amp; Found QR Code</span>
-                    <input type="checkbox" checked={project.fields.showQr} onChange={(e) => onUpdateFields({ showQr: e.target.checked })} />
-                  </label>
+                  <QrOptionsPanel project={project} onUpdateFields={onUpdateFields} />
                 </div>
 
                 {/* Badge Style & Layout */}

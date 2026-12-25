@@ -38,10 +38,11 @@ import {
   SAMPLE_BULK_ROWS,
 } from '../lib/bulkCsv';
 import { buildBulkSlipProject } from '../lib/pdfExport';
-import { drawLabelToCanvas } from '../lib/labelCanvas';
+import { buildQrPayload, drawLabelToCanvas, getQrCanvas } from '../lib/labelCanvas';
 import { fromMm, formatMm, getRawSheetSizeMm, toMm } from '../lib/sheetLayout';
 import { LABEL_SIZE_PRESETS, LOCALE_LABELS, SHEET_SIZE_PRESETS } from '../lib/presets';
 import { TemplateGallery } from './TemplateGallery';
+import { QrOptionsPanel } from './QrOptionsPanel';
 
 type BulkTab = 'roster' | 'templates' | 'labels' | 'sheet';
 
@@ -124,7 +125,9 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
     const fullH = layout.labelH + layout.bleedMm * 2;
     const pxPerMm = 900 / Math.max(fullW, fullH);
 
-    const draw = () => {
+    let cancelled = false;
+    const draw = (qrCanvas: HTMLCanvasElement | null) => {
+      if (cancelled) return;
       drawLabelToCanvas(canvas, {
         project: slipProj,
         portraitCanvas: null,
@@ -135,11 +138,21 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
         pxPerMm,
         isRound: project.sheet.isRoundLabel,
         cornerRadiusMm: project.sheet.cornerRadiusMm,
-        qrCanvas: null,
+        qrCanvas,
       });
     };
-    draw();
-    document.fonts?.ready.then(draw);
+
+    const drawWithQr = async () => {
+      const qr = slipProj.fields.showQr
+        ? await getQrCanvas(buildQrPayload(slipProj), '#18181B')
+        : null;
+      draw(qr);
+    };
+    drawWithQr();
+    document.fonts?.ready.then(drawWithQr);
+    return () => {
+      cancelled = true;
+    };
   }, [viewMode, project, bulk, layout, safeSampleIdx]);
 
   // Render live paginated bulk print sheet preview!
@@ -156,11 +169,30 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const render = () => {
+    let cancelled = false;
+    const render = async () => {
+      const pageSlips = expanded.slice(safePageIdx * perSheet, (safePageIdx + 1) * perSheet);
+      const qrMap = new Map<string, HTMLCanvasElement | null>();
+      if (project.fields.showQr) {
+        const uniquePayloads = new Map<string, string>();
+        for (const entry of pageSlips) {
+          const slipProj = buildBulkSlipProject(project, bulk, entry.row, entry.subjectText);
+          const payload = buildQrPayload(slipProj);
+          if (payload && !uniquePayloads.has(payload)) {
+            uniquePayloads.set(payload, payload);
+          }
+        }
+        await Promise.all(
+          Array.from(uniquePayloads.keys()).map(async (payload) => {
+            qrMap.set(payload, await getQrCanvas(payload, '#18181B'));
+          })
+        );
+      }
+      if (cancelled) return;
+
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, sw, sh);
 
-      const pageSlips = expanded.slice(safePageIdx * perSheet, (safePageIdx + 1) * perSheet);
       const cache = new Map<string, HTMLCanvasElement>();
 
       for (let i = 0; i < pageSlips.length; i++) {
@@ -174,6 +206,7 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
         if (!lc) {
           lc = document.createElement('canvas');
           const slipProj = buildBulkSlipProject(project, bulk, entry.row, entry.subjectText);
+          const payload = slipProj.fields.showQr ? buildQrPayload(slipProj) : '';
           drawLabelToCanvas(lc, {
             project: slipProj,
             portraitCanvas: null,
@@ -184,7 +217,7 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
             pxPerMm: Math.max(2.6, pxPerMm * 1.15),
             isRound: project.sheet.isRoundLabel,
             cornerRadiusMm: project.sheet.cornerRadiusMm,
-            qrCanvas: null,
+            qrCanvas: payload ? qrMap.get(payload) ?? null : null,
           });
           cache.set(key, lc);
         }
@@ -274,6 +307,9 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
 
     render();
     document.fonts?.ready.then(render);
+    return () => {
+      cancelled = true;
+    };
   }, [viewMode, project, bulk, layout, expanded, safePageIdx, perSheet, totalPages, rawSheet.name]);
 
   const handleCsvFile = (file: File | undefined) => {
@@ -842,14 +878,16 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
                     ))}
                   </div>
                   <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-                    <label className="flex items-center justify-between rounded border border-[var(--studio-border)] px-2 py-1.5">
+                    <label className="col-span-2 flex items-center justify-between rounded border border-[var(--studio-border)] px-2 py-1.5">
                       <span>Year badge</span>
                       <input type="checkbox" checked={project.fields.showYear} onChange={(e) => onUpdateFields({ showYear: e.target.checked })} />
                     </label>
-                    <label className="flex items-center justify-between rounded border border-[var(--studio-border)] px-2 py-1.5">
-                      <span>QR code</span>
-                      <input type="checkbox" checked={project.fields.showQr} onChange={(e) => onUpdateFields({ showQr: e.target.checked })} />
-                    </label>
+                    <QrOptionsPanel
+                      project={project}
+                      onUpdateFields={onUpdateFields}
+                      toggleLabel="QR code"
+                      isBulk
+                    />
                   </div>
                 </div>
               </details>
