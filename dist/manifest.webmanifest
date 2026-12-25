@@ -1,0 +1,9 @@
+{
+  "name": "SlipCraft Studio — Kids Name Slip Maker",
+  "short_name": "SlipCraft",
+  "description": "Free client-side kids name slip and exact-size sticker sheet maker with 16 international themes, 300 DPI PDF export, and zero uploads.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#4f46e5"
+}
