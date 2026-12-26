@@ -976,6 +976,7 @@ export function App() {
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               onPanChange={(panX, panY) => updatePhoto({ panX, panY })}
+              onZoomChange={(zoom) => updatePhoto({ zoom })}
               onRegionClick={handleRegionClick}
               onShareCard={runShareCard}
             />

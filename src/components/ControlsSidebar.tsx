@@ -19,6 +19,8 @@ import {
   Users,
   Package,
   Trash2,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import type { ComputedLayout, MetaFieldKey, ProjectState, SiblingProfile, TemplateConfig, Unit } from '../types';
 import {
@@ -303,6 +305,68 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
               />
             </label>
 
+            {/* Visible Fit & Zoom Photo control (works right after upload!) */}
+            {project.fields.showPhoto && project.photo.dataUrl && (
+              <div className="space-y-2 rounded-xl border border-[var(--studio-border)] bg-white px-3.5 py-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <label htmlFor="photo-zoom" className="font-bold text-[var(--studio-ink)]">
+                    Zoom &amp; Fit Photo
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[var(--brand-primary)] tabular-nums">
+                      {Math.round(project.photo.zoom * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdatePhoto({ zoom: 1, panX: 0, panY: 0 })}
+                      className="rounded-md border border-[var(--studio-border)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--studio-muted)] hover:bg-zinc-50 hover:text-[var(--studio-ink)]"
+                    >
+                      Fit
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Zoom out photo"
+                    onClick={() =>
+                      onUpdatePhoto({
+                        zoom: Math.max(0.65, Number((project.photo.zoom - 0.1).toFixed(2))),
+                      })
+                    }
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-ink)] hover:bg-zinc-100"
+                  >
+                    <ZoomOut className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <input
+                    id="photo-zoom"
+                    type="range"
+                    min={0.65}
+                    max={2.8}
+                    step={0.02}
+                    value={project.photo.zoom}
+                    onChange={(e) => onUpdatePhoto({ zoom: Number(e.target.value) })}
+                    className="studio-range flex-1"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Zoom in photo"
+                    onClick={() =>
+                      onUpdatePhoto({
+                        zoom: Math.min(2.8, Number((project.photo.zoom + 0.1).toFixed(2))),
+                      })
+                    }
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-ink)] hover:bg-zinc-100"
+                  >
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <p className="text-[10px] font-medium text-[var(--studio-muted)]">
+                  Drag photo on preview to center • Pinch with 2 fingers on mobile
+                </p>
+              </div>
+            )}
+
             {/* Low-res photo warning (only visible if blurry!) */}
             {isLowRes && photoResolution && (
               <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
@@ -348,7 +412,7 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
                   Advanced Photo Options
                 </span>
                 <span className="text-[10px] font-semibold text-[var(--studio-muted)]">
-                  BG, Frame, Crop
+                  BG, Frame, Color
                 </span>
               </summary>
               <div className="space-y-4 border-t border-[var(--studio-border)] p-3">
@@ -455,22 +519,6 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
                       />
                     </div>
                   )}
-                  <div>
-                    <div className="flex justify-between text-xs font-semibold">
-                      <label htmlFor="photo-zoom">Zoom</label>
-                      <span className="tabular-nums">{project.photo.zoom.toFixed(2)}×</span>
-                    </div>
-                    <input
-                      id="photo-zoom"
-                      type="range"
-                      min={0.7}
-                      max={2.6}
-                      step={0.02}
-                      value={project.photo.zoom}
-                      onChange={(e) => onUpdatePhoto({ zoom: Number(e.target.value) })}
-                      className="studio-range"
-                    />
-                  </div>
                   <div>
                     <div className="flex justify-between text-xs font-semibold">
                       <label htmlFor="photo-rot">Tilt</label>

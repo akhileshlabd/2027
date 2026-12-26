@@ -29,6 +29,7 @@ interface LivePreviewProps {
   viewMode: PreviewMode;
   onViewModeChange: (m: PreviewMode) => void;
   onPanChange: (dx: number, dy: number) => void;
+  onZoomChange: (zoom: number) => void;
   onRegionClick: (region: LabelRegionKind) => void;
   onShareCard: () => void;
 }
@@ -43,12 +44,15 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   viewMode,
   onViewModeChange,
   onPanChange,
+  onZoomChange,
   onRegionClick,
   onShareCard,
 }) => {
   const singleCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sheetCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitBoxesRef = useRef<LabelHitBox[]>([]);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -513,9 +517,34 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
     };
   }, [viewMode, project, layout, combo, portraitCanvas, siblingPortraitCanvas, qrCanvas, siblingQrCanvas, pages, safePageIdx, rawSheet.name]);
 
+  // Trackpad/Ctrl+wheel zoom without React passive-listener warning
+  useEffect(() => {
+    const el = singleCanvasRef.current;
+    if (!el || viewMode !== 'single') return;
+    const onWheel = (e: WheelEvent) => {
+      if (!project.fields.showPhoto || !(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const nextZoom = Math.max(
+        0.65,
+        Math.min(2.8, Number((project.photo.zoom - e.deltaY * 0.004).toFixed(2)))
+      );
+      onZoomChange(nextZoom);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [viewMode, project.fields.showPhoto, project.photo.zoom, onZoomChange]);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (viewMode !== 'single') return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointersRef.current.size === 2) {
+      const pts = Array.from(pointersRef.current.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchRef.current = { startDist: Math.max(1, dist), startZoom: project.photo.zoom };
+      dragRef.current = null;
+      return;
+    }
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -526,6 +555,19 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pointersRef.current.has(e.pointerId)) {
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    if (pointersRef.current.size === 2 && pinchRef.current && project.fields.showPhoto) {
+      const pts = Array.from(pointersRef.current.values());
+      const curDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const nextZoom = Math.max(
+        0.65,
+        Math.min(2.8, Number((pinchRef.current.startZoom * (curDist / pinchRef.current.startDist)).toFixed(2)))
+      );
+      onZoomChange(nextZoom);
+      return;
+    }
     if (!dragRef.current) return;
     const rawDx = e.clientX - dragRef.current.startX;
     const rawDy = e.clientY - dragRef.current.startY;
@@ -539,9 +581,13 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size < 2) {
+      pinchRef.current = null;
+    }
     const drag = dragRef.current;
     dragRef.current = null;
-    if (!drag || drag.moved) return;
+    if (pointersRef.current.size > 0 || !drag || drag.moved) return;
 
     // Click-to-jump: map pointer to normalized hitbox on slip
     const rect = e.currentTarget.getBoundingClientRect();
@@ -551,6 +597,12 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
       (b) => nx >= b.x && nx <= b.x + b.w && ny >= b.y && ny <= b.y + b.h
     );
     if (hit) onRegionClick(hit.region);
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
+    dragRef.current = null;
   };
 
   const sheetCountLabel = combo ? combo.slots.length : layout.count;
@@ -708,7 +760,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
-                onPointerCancel={() => (dragRef.current = null)}
+                onPointerCancel={handlePointerCancel}
                 aria-label={`Live preview of ${project.fields.name || 'child'} name slip`}
                 className="max-h-[210px] w-auto max-w-full rounded-lg shadow-[0_18px_38px_-18px_rgba(24,24,27,0.38)] touch-none cursor-grab active:cursor-grabbing sm:max-h-[340px] lg:max-h-[440px]"
               />
