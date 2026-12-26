@@ -812,7 +812,7 @@ export const SAMPLE_AVATARS = [
 ];
 
 export const DEFAULT_PROJECT: ProjectState = {
-  templateId: 'cosmic',
+  templateId: 'pastel-rainbow',
   paletteId: 'template',
   customPalette: null,
   patternMode: 'auto',
@@ -830,7 +830,7 @@ export const DEFAULT_PROJECT: ProjectState = {
     panX: 0,
     panY: 0,
     rotation: 0,
-    frame: 'circle',
+    frame: 'scallop',
     stickerBorder: 6,
     backdropColor: '#FFFFFF',
     flipX: false,
