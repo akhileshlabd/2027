@@ -641,8 +641,8 @@ export const LOCALE_LABELS: Record<
 
 // Generates crisp, joyful illustrated SVG kid avatars encoded as data URLs so parents
 // can preview every template and photo look immediately before uploading a photo.
-function makeSampleAvatarSvg(variant: 'maya' | 'arjun' | 'leo'): string {
-  if (variant === 'maya') {
+function makeSampleAvatarSvg(variant: 'navami' | 'vihan' | 'abhinav'): string {
+  if (variant === 'navami') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
       <defs>
         <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -700,7 +700,7 @@ function makeSampleAvatarSvg(variant: 'maya' | 'arjun' | 'leo'): string {
       <rect x="252" y="128" width="22" height="9" rx="4.5" transform="rotate(18 252 128)" fill="#38BDF8"/>
     </svg>`;
   }
-  if (variant === 'arjun') {
+  if (variant === 'vihan') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
       <defs>
         <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -795,19 +795,19 @@ function makeSampleAvatarSvg(variant: 'maya' | 'arjun' | 'leo'): string {
 
 export const SAMPLE_AVATARS = [
   {
-    id: 'maya',
-    label: 'Dhwani',
-    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('maya'))}`,
+    id: 'navami',
+    label: 'Navami',
+    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('navami'))}`,
   },
   {
-    id: 'arjun',
-    label: 'Arjun',
-    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('arjun'))}`,
+    id: 'vihan',
+    label: 'Vihan',
+    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('vihan'))}`,
   },
   {
-    id: 'leo',
-    label: 'Leo',
-    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('leo'))}`,
+    id: 'abhinav',
+    label: 'Abhinav',
+    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('abhinav'))}`,
   },
 ];
 
@@ -819,7 +819,7 @@ export const DEFAULT_PROJECT: ProjectState = {
   fontOverride: 'template',
   photo: {
     dataUrl: SAMPLE_AVATARS[0].dataUrl,
-    sourceName: 'Sample — Dhwani (upload your photo!)',
+    sourceName: 'Sample — Navami (upload your photo!)',
     style: 'original',
     outlineStrength: 45,
     brightness: 0,
@@ -889,7 +889,7 @@ export const DEFAULT_PROJECT: ProjectState = {
     school: 'Greenfield International School',
     templateId: 'bauhaus',
     photoDataUrl: SAMPLE_AVATARS[1].dataUrl,
-    photoSourceName: 'Sample — Arjun',
+    photoSourceName: 'Sample — Vihan',
   },
   sheet: {
     presetId: '12x18',
