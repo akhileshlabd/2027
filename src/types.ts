@@ -19,6 +19,9 @@ export type FrameShape =
   | 'polaroid';
 
 export type TemplateId =
+  | 'unicorn-castle'
+  | 'monster-pop'
+  | 'princess-fairy'
   | 'blush-brush'
   | 'study-doodle'
   | 'winter-frost'

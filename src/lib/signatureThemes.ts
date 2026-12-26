@@ -1,6 +1,9 @@
 import type { LabelHitBox, PaletteOverride, ProjectState, TemplateConfig, TemplateId } from '../types';
 
 export const SIGNATURE_TEMPLATE_IDS = new Set<TemplateId>([
+  'unicorn-castle',
+  'monster-pop',
+  'princess-fairy',
   'blush-brush',
   'study-doodle',
   'winter-frost',
@@ -837,6 +840,826 @@ function drawDottedLine(
   ctx.restore();
 }
 
+// ---------- New Fairytale Unicorn, Monster Pop & Fairy Palace Vector Art ----------
+
+function drawGoldCrown(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, rot = 0): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = '#FACC15';
+  ctx.strokeStyle = '#B45309';
+  ctx.lineWidth = Math.max(0.6, s * 0.06);
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.56, s * 0.34);
+  ctx.lineTo(-s * 0.64, -s * 0.24);
+  ctx.lineTo(-s * 0.24, s * 0.04);
+  ctx.lineTo(0, -s * 0.44);
+  ctx.lineTo(s * 0.24, s * 0.04);
+  ctx.lineTo(s * 0.64, -s * 0.24);
+  ctx.lineTo(s * 0.56, s * 0.34);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Jewels & tip pearls
+  for (const [jx, jy, col] of [
+    [-s * 0.64, -s * 0.26, '#F472B6'],
+    [0, -s * 0.46, '#38BDF8'],
+    [s * 0.64, -s * 0.26, '#F472B6'],
+  ] as const) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(jx, jy, s * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#EC4899';
+  ctx.beginPath();
+  ctx.arc(0, s * 0.18, s * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawButterfly(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, rot = 0): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  for (const dir of [-1, 1]) {
+    const wg = ctx.createLinearGradient(0, -s * 0.4, dir * s * 0.6, s * 0.3);
+    wg.addColorStop(0, '#F472B6');
+    wg.addColorStop(0.55, '#C084FC');
+    wg.addColorStop(1, '#38BDF8');
+    ctx.fillStyle = wg;
+    ctx.strokeStyle = '#6B21A8';
+    ctx.lineWidth = Math.max(0.5, s * 0.04);
+    ctx.beginPath();
+    ctx.ellipse(dir * s * 0.34, -s * 0.18, s * 0.36, s * 0.26, dir * -0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(dir * s * 0.24, s * 0.2, s * 0.22, s * 0.18, dir * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(dir * s * 0.4, -s * 0.22, s * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#4C1D95';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, s * 0.08, s * 0.32, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCuteUnicorn(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, flip = false): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (flip) ctx.scale(-1, 1);
+
+  // Rainbow flowing tail
+  for (const [col, off] of [['#F472B6', -0.08], ['#FACC15', 0], ['#38BDF8', 0.08], ['#A78BFA', 0.15]] as const) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.42, s * (0.14 + off), s * 0.22, s * 0.11, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Body & sitting legs
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = '#C084FC';
+  ctx.lineWidth = Math.max(0.55, s * 0.035);
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.06, s * 0.22, s * 0.34, s * 0.28, -0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Cute hooves
+  for (const hx of [-s * 0.22, s * 0.12]) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(hx - s * 0.08, s * 0.28, s * 0.16, s * 0.26, s * 0.08);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F472B6';
+    ctx.beginPath();
+    ctx.roundRect(hx - s * 0.08, s * 0.45, s * 0.16, s * 0.09, s * 0.04);
+    ctx.fill();
+  }
+
+  // Head
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.ellipse(s * 0.12, -s * 0.18, s * 0.26, s * 0.23, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Snout
+  ctx.fillStyle = '#FCE7F3';
+  ctx.beginPath();
+  ctx.ellipse(s * 0.32, -s * 0.12, s * 0.13, s * 0.11, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Golden spiral horn
+  ctx.fillStyle = '#FACC15';
+  ctx.strokeStyle = '#D97706';
+  ctx.beginPath();
+  ctx.moveTo(s * 0.12, -s * 0.38);
+  ctx.lineTo(s * 0.28, -s * 0.72);
+  ctx.lineTo(s * 0.24, -s * 0.34);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Rainbow mane puffs
+  for (const [mx, my, col] of [
+    [-s * 0.06, -s * 0.34, '#F472B6'],
+    [-s * 0.16, -s * 0.18, '#A78BFA'],
+    [-s * 0.12, -s * 0.02, '#38BDF8'],
+    [s * 0.06, -s * 0.4, '#FDE047'],
+  ] as const) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(mx, my, s * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Eye, blush & flank heart
+  ctx.fillStyle = '#1E1B4B';
+  ctx.beginPath();
+  ctx.arc(s * 0.19, -s * 0.21, s * 0.042, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(s * 0.175, -s * 0.225, s * 0.015, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(244,114,182,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(s * 0.21, -s * 0.11, s * 0.05, s * 0.03, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFairyCastle(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = '#9D174D';
+  ctx.lineWidth = Math.max(0.5, s * 0.028);
+
+  const turrets = [
+    { x: -s * 0.46, w: s * 0.24, h: s * 0.56, roof: '#A855F7', body: '#FBCFE8' },
+    { x: s * 0.22, w: s * 0.24, h: s * 0.56, roof: '#38BDF8', body: '#FBCFE8' },
+    { x: -s * 0.22, w: s * 0.44, h: s * 0.72, roof: '#EC4899', body: '#FCE7F3' },
+  ];
+  for (const t of turrets) {
+    ctx.fillStyle = t.body;
+    ctx.fillRect(t.x, s * 0.42 - t.h, t.w, t.h);
+    ctx.strokeRect(t.x, s * 0.42 - t.h, t.w, t.h);
+    ctx.fillStyle = t.roof;
+    ctx.beginPath();
+    ctx.moveTo(t.x - s * 0.04, s * 0.42 - t.h);
+    ctx.lineTo(t.x + t.w / 2, s * 0.42 - t.h - s * 0.36);
+    ctx.lineTo(t.x + t.w + s * 0.04, s * 0.42 - t.h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // tiny flag
+    ctx.fillStyle = '#F472B6';
+    ctx.beginPath();
+    ctx.moveTo(t.x + t.w / 2, s * 0.42 - t.h - s * 0.36);
+    ctx.lineTo(t.x + t.w / 2 + s * 0.14, s * 0.42 - t.h - s * 0.3);
+    ctx.lineTo(t.x + t.w / 2, s * 0.42 - t.h - s * 0.24);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Arched castle gate
+  ctx.fillStyle = '#9D4E6B';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.11, s * 0.42);
+  ctx.lineTo(-s * 0.11, s * 0.22);
+  ctx.arc(0, s * 0.22, s * 0.11, Math.PI, 0);
+  ctx.lineTo(s * 0.11, s * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  // Windows
+  ctx.fillStyle = '#FEF08A';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.08, s * 0.06, 0, Math.PI * 2);
+  ctx.arc(-s * 0.34, s * 0.04, s * 0.045, 0, Math.PI * 2);
+  ctx.arc(s * 0.34, s * 0.04, s * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawOrangeMonster(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = '#9A3412';
+  ctx.lineWidth = Math.max(0.7, s * 0.06);
+  ctx.lineCap = 'round';
+  // Arms & legs
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.28, s * 0.02); ctx.lineTo(-s * 0.56, -s * 0.12);
+  ctx.moveTo(s * 0.28, s * 0.02); ctx.lineTo(s * 0.56, -s * 0.1);
+  ctx.moveTo(-s * 0.14, s * 0.34); ctx.lineTo(-s * 0.18, s * 0.58);
+  ctx.moveTo(s * 0.14, s * 0.34); ctx.lineTo(s * 0.18, s * 0.58);
+  ctx.stroke();
+
+  // Fuzzy orange body
+  ctx.fillStyle = '#F59E0B';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.38, s * 0.34);
+  ctx.quadraticCurveTo(-s * 0.34, -s * 0.34, 0, -s * 0.36);
+  ctx.quadraticCurveTo(s * 0.34, -s * 0.34, s * 0.38, s * 0.34);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cute party hat
+  ctx.fillStyle = '#38BDF8';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.15, -s * 0.32);
+  ctx.lineTo(0, -s * 0.64);
+  ctx.lineTo(s * 0.15, -s * 0.32);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#F472B6';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.66, s * 0.075, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Googly eyes & happy smile
+  for (const ex of [-s * 0.12, s * 0.12]) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex, -s * 0.08, s * 0.095, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath();
+    ctx.arc(ex, -s * 0.08, s * 0.048, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#DC2626';
+  ctx.beginPath();
+  ctx.arc(0, s * 0.12, s * 0.14, 0, Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTealMonster(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.18);
+  ctx.fillStyle = '#14B8A6';
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.38, 0, Math.PI * 2);
+  ctx.fill();
+  // Cute little horns
+  for (const hx of [-s * 0.22, s * 0.18]) {
+    ctx.beginPath();
+    ctx.roundRect(hx - s * 0.06, -s * 0.5, s * 0.12, s * 0.24, s * 0.06);
+    ctx.fill();
+  }
+  // Waving arm
+  ctx.strokeStyle = '#0F766E';
+  ctx.lineWidth = Math.max(0.7, s * 0.08);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.32, 0); ctx.lineTo(-s * 0.54, -s * 0.16);
+  ctx.stroke();
+  for (const [ex, er] of [[-s * 0.12, s * 0.09], [s * 0.12, s * 0.075]] as const) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(ex, -s * 0.08, er, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0F172A';
+    ctx.beginPath(); ctx.arc(ex, -s * 0.08, er * 0.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(0, s * 0.14, s * 0.12, 0, Math.PI); ctx.fill();
+  ctx.restore();
+}
+
+function drawYellowCyclops(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = '#CA8A04';
+  ctx.lineWidth = Math.max(0.7, s * 0.065);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.3, s * 0.04); ctx.lineTo(-s * 0.52, -s * 0.14);
+  ctx.moveTo(s * 0.3, s * 0.04); ctx.lineTo(s * 0.52, s * 0.18);
+  ctx.moveTo(-s * 0.12, s * 0.32); ctx.lineTo(-s * 0.16, s * 0.56);
+  ctx.moveTo(s * 0.12, s * 0.32); ctx.lineTo(s * 0.16, s * 0.56);
+  ctx.stroke();
+  ctx.fillStyle = '#FACC15';
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.38, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.08, s * 0.17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#0F172A';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.08, s * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#EF4444';
+  ctx.beginPath();
+  ctx.arc(0, s * 0.16, s * 0.12, 0, Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawUnicornCastleLabel(
+  ctx: CanvasRenderingContext2D,
+  opts: Parameters<typeof drawSignatureLabel>[1]
+): LabelHitBox[] {
+  const { tpl, project, portraitCanvas, subjectText, fullW, fullH, trimX, trimY, trimW, trimH, mm, qrCanvas } = opts;
+  const f = project.fields;
+  const hitBoxes: LabelHitBox[] = [];
+  const addHit = (region: LabelHitBox['region'], x: number, y: number, w: number, h: number) => {
+    hitBoxes.push({ region, x: x / fullW, y: y / fullH, w: w / fullW, h: h / fullH });
+  };
+  const displayFont = project.fontOverride === 'template' ? tpl.defaultFontDisplay : project.fontOverride;
+  const bodyFont = tpl.defaultFontBody;
+  const hasPhoto = f.showPhoto && Boolean(portraitCanvas);
+
+  // Dreamy lavender-pink sparkly outer sky
+  const bg = ctx.createLinearGradient(0, 0, fullW, fullH);
+  bg.addColorStop(0, '#F5B8E1');
+  bg.addColorStop(0.5, '#C4B5FD');
+  bg.addColorStop(1, '#E9D5FF');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, fullW, fullH);
+
+  // Sparkle dots in outer border
+  const rnd = mulberry32(707);
+  for (let i = 0; i < 24; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(253,224,71,0.85)';
+    ctx.beginPath();
+    ctx.arc(rnd() * fullW, rnd() * fullH, mm * (0.4 + rnd() * 0.65), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Big scalloped white cloud frame with dashed lilac stitch border
+  const padX = mm * 3.8;
+  const padY = mm * 3.4;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(trimX + padX, trimY + padY, trimW - padX * 2, trimH - padY * 2, mm * 9);
+  ctx.fill();
+  ctx.save();
+  ctx.strokeStyle = '#9333EA';
+  ctx.globalAlpha = 0.48;
+  ctx.lineWidth = Math.max(0.55, mm * 0.24);
+  ctx.setLineDash([mm * 1.1, mm * 0.8]);
+  ctx.beginPath();
+  ctx.roundRect(trimX + padX + mm * 0.9, trimY + padY + mm * 0.9, trimW - (padX + mm * 0.9) * 2, trimH - (padY + mm * 0.9) * 2, mm * 8.2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Left circular photo window
+  const pR = trimH * 0.255;
+  const pCx = trimX + trimW * 0.21;
+  const pCy = trimY + trimH * 0.47;
+  if (hasPhoto && portraitCanvas) {
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(pCx, pCy, pR + mm * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#C084FC';
+    ctx.lineWidth = Math.max(0.8, mm * 0.42);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(pCx, pCy, pR, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = project.photo.backdropColor || '#FDF2F8';
+    ctx.fillRect(pCx - pR, pCy - pR, pR * 2, pR * 2);
+    const { zoom, panX, panY, rotation, flipX } = project.photo;
+    ctx.translate(pCx + (panX / 100) * pR, pCy + (panY / 100) * pR);
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.scale(flipX ? -zoom : zoom, zoom);
+    ctx.drawImage(portraitCanvas, -pR, -pR, pR * 2, pR * 2);
+    ctx.restore();
+    addHit('photo', pCx - pR, pCy - pR, pR * 2, pR * 2);
+  }
+
+  // Right typography & thin pastel write-in lines
+  const tx = trimX + (hasPhoto ? trimW * 0.365 : trimW * 0.11);
+  const tw = trimX + trimW * (hasPhoto ? 0.855 : 0.89) - tx;
+  const centerX = tx + tw / 2;
+
+  ctx.fillStyle = '#6B1340';
+  ctx.font = fontSpec('700', Math.max(mm * 2.1, trimH * 0.068), 'Playfair Display');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Hello, My Name is', centerX, trimY + mm * 5.8);
+
+  const nameStr = f.name.trim() || 'Your Child Name';
+  const nameRtl = RTL_REGEX.test(nameStr);
+  const namePx = fitText(ctx, nameStr, tw * 0.96, trimH * 0.16, mm * 3.0, '700', displayFont);
+  ctx.font = fontSpec('700', namePx, displayFont);
+  ctx.fillStyle = '#831843';
+  ctx.textAlign = nameRtl ? 'right' : 'center';
+  ctx.fillText(nameStr, nameRtl ? tx + tw : centerX, trimY + mm * 10.2);
+  addHit('name', tx, trimY + mm * 10, tw, namePx * 1.15);
+
+  const rowY0 = trimY + mm * 21.8;
+  const rowGap = mm * 5.0;
+  const lblPx = Math.max(mm * 1.9, mm * 2.35);
+  const qrSize = f.showQr && qrCanvas ? Math.min(trimH * 0.22, mm * 10.5) : 0;
+  const rowsEnd = tx + tw - (qrSize ? qrSize + mm * 1.8 : 0);
+
+  const drawThinLineRow = (x: number, endX: number, y: number, lbl: string, val: string) => {
+    ctx.font = fontSpec('700', lblPx, bodyFont);
+    ctx.fillStyle = '#6B1340';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(lbl, x, y);
+    const lx = x + ctx.measureText(lbl).width + mm * 1.2;
+    ctx.strokeStyle = '#E9D5FF';
+    ctx.lineWidth = Math.max(0.55, mm * 0.24);
+    ctx.beginPath(); ctx.moveTo(lx, y + mm * 0.4); ctx.lineTo(endX, y + mm * 0.4); ctx.stroke();
+    if (val.trim()) {
+      const vPx = fitText(ctx, val.trim(), Math.max(mm * 4, endX - lx - mm * 0.4), lblPx * 0.98, mm * 1.5, '700', bodyFont);
+      ctx.font = fontSpec('700', vPx, bodyFont);
+      ctx.fillStyle = '#4C1D95';
+      ctx.fillText(val.trim(), lx + mm * 0.5, y - mm * 0.1);
+    }
+  };
+
+  if (f.showClass && f.showSection) {
+    const mid = tx + (rowsEnd - tx) * 0.58;
+    drawThinLineRow(tx, mid - mm * 1.6, rowY0, f.classLabel || 'Class', f.className);
+    drawThinLineRow(mid, rowsEnd, rowY0, f.sectionLabel || 'Div', f.section);
+  } else {
+    drawThinLineRow(tx, rowsEnd, rowY0, f.classLabel || 'Class', f.showClass ? f.className : '');
+  }
+  drawThinLineRow(tx, rowsEnd, rowY0 + rowGap, f.rollLabel || 'Roll No', f.showRollNo ? f.rollNo : '');
+  drawThinLineRow(tx, rowsEnd, rowY0 + rowGap * 2, f.subjectLabel || 'Subject', f.showSubject ? subjectText : '');
+  drawThinLineRow(tx, rowsEnd - mm * 4, rowY0 + rowGap * 3, 'School', f.showSchool ? f.school : '');
+  addHit('school', tx, rowY0 + rowGap * 3 - lblPx, rowsEnd - tx, lblPx * 1.6);
+
+  // Foreground fairytale decorations
+  drawRainbowArc(ctx, trimX + mm * 9.5, trimY + mm * 11, mm * 7.8);
+  drawGoldCrown(ctx, trimX + trimW * 0.34, trimY + mm * 4.4, mm * 4.2, -0.2);
+  drawButterfly(ctx, trimX + trimW * 0.91, trimY + mm * 9.2, mm * 5.2, -0.2);
+  drawCuteUnicorn(ctx, trimX + mm * 9.8, trimY + trimH - mm * 9.2, mm * 10.5, false);
+  drawFairyCastle(ctx, trimX + trimW * 0.32, trimY + trimH - mm * 6.8, mm * 9.5);
+  drawCuteUnicorn(ctx, trimX + trimW * 0.89, trimY + trimH - mm * 9.5, mm * 10.2, true);
+  drawWireHeart(ctx, trimX + trimW * 0.72, trimY + trimH - mm * 4.2, mm * 4.2, '#EC4899', -0.15);
+
+  if (qrSize > 0 && qrCanvas) {
+    const qx = tx + tw - qrSize;
+    const qy = trimY + trimH - padY - mm * 2 - qrSize;
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.roundRect(qx - mm * 0.6, qy - mm * 0.6, qrSize + mm * 1.2, qrSize + mm * 1.2, mm * 1); ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrCanvas, qx, qy, qrSize, qrSize);
+    ctx.restore();
+  }
+  return hitBoxes;
+}
+
+function drawMonsterPopLabel(
+  ctx: CanvasRenderingContext2D,
+  opts: Parameters<typeof drawSignatureLabel>[1]
+): LabelHitBox[] {
+  const { tpl, project, portraitCanvas, subjectText, fullW, fullH, trimX, trimY, trimW, trimH, mm, qrCanvas } = opts;
+  const f = project.fields;
+  const hitBoxes: LabelHitBox[] = [];
+  const addHit = (region: LabelHitBox['region'], x: number, y: number, w: number, h: number) => {
+    hitBoxes.push({ region, x: x / fullW, y: y / fullH, w: w / fullW, h: h / fullH });
+  };
+  const displayFont = project.fontOverride === 'template' ? tpl.defaultFontDisplay : project.fontOverride;
+  const bodyFont = tpl.defaultFontBody;
+  const hasPhoto = f.showPhoto && Boolean(portraitCanvas);
+
+  // Clean crisp white canvas
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, fullW, fullH);
+
+  // Right-side FULL-BLEED wavy organic photo!
+  if (hasPhoto && portraitCanvas) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(fullW, 0);
+    ctx.lineTo(trimX + trimW * 0.64, 0);
+    ctx.bezierCurveTo(
+      trimX + trimW * 0.54, trimY + trimH * 0.25,
+      trimX + trimW * 0.65, trimY + trimH * 0.48,
+      trimX + trimW * 0.55, trimY + trimH * 0.72
+    );
+    ctx.bezierCurveTo(
+      trimX + trimW * 0.49, trimY + trimH * 0.88,
+      trimX + trimW * 0.58, fullH,
+      trimX + trimW * 0.62, fullH
+    );
+    ctx.lineTo(fullW, fullH);
+    ctx.closePath();
+    ctx.clip();
+
+    const pBoxX = trimX + trimW * 0.52;
+    const pBoxW = fullW - pBoxX;
+    ctx.fillStyle = project.photo.backdropColor || '#FEF9C3';
+    ctx.fillRect(pBoxX, 0, pBoxW, fullH);
+    const { zoom, panX, panY, rotation, flipX } = project.photo;
+    const pcx = pBoxX + pBoxW * 0.55;
+    const pcy = fullH * 0.5;
+    const drawSz = Math.max(pBoxW, fullH);
+    ctx.translate(pcx + (panX / 100) * (pBoxW * 0.5), pcy + (panY / 100) * (fullH * 0.5));
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.scale(flipX ? -zoom : zoom, zoom);
+    ctx.drawImage(portraitCanvas, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
+    ctx.restore();
+    addHit('photo', trimX + trimW * 0.56, trimY, trimW * 0.44, trimH);
+  }
+
+  // Cheerful pastel dots scattered on left card
+  for (const [dx, dy, r, col] of [
+    [0.06, 0.2, 2.1, '#E9D5FF'],
+    [0.05, 0.34, 1.3, '#DCFCE7'],
+    [0.08, 0.68, 1.8, '#EDE9FE'],
+    [0.54, 0.55, 2.5, '#F3E8FF'],
+  ] as const) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(trimX + trimW * dx, trimY + trimH * dy, mm * r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Sunny green grassy hill bottom-left
+  ctx.fillStyle = '#B4D654';
+  ctx.beginPath();
+  ctx.moveTo(0, fullH);
+  ctx.lineTo(0, trimY + trimH * 0.84);
+  ctx.quadraticCurveTo(trimX + trimW * 0.28, trimY + trimH * 0.72, trimX + trimW * 0.62, fullH);
+  ctx.lineTo(0, fullH);
+  ctx.closePath();
+  ctx.fill();
+
+  // Left typography column
+  const lx = trimX + mm * 7.5;
+  const lw = hasPhoto ? trimW * 0.44 : trimW * 0.84;
+  const lcx = lx + lw / 2;
+
+  ctx.fillStyle = '#18181B';
+  ctx.font = fontSpec('800', Math.max(mm * 1.9, mm * 2.25), bodyFont);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Hello My Name Is', lcx, trimY + mm * 3.8);
+
+  // Playful sunny-yellow organic blob behind white name!
+  const blobY = trimY + mm * 11.4;
+  const blobW = Math.min(lw * 0.96, mm * 34);
+  const blobH = mm * 8.8;
+  ctx.fillStyle = '#FACC15';
+  ctx.beginPath();
+  ctx.ellipse(lcx, blobY, blobW * 0.5, blobH * 0.5, -0.03, 0, Math.PI * 2);
+  ctx.fill();
+  // Splash droplets around blob
+  ctx.beginPath();
+  ctx.ellipse(lcx - blobW * 0.53, blobY - mm * 1.0, mm * 1.2, mm * 2.4, 0.35, 0, Math.PI * 2);
+  ctx.ellipse(lcx + blobW * 0.53, blobY + mm * 0.8, mm * 1.1, mm * 2.2, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(lcx - blobW * 0.32, blobY - blobH * 0.62, mm * 2.6, mm * 0.9, -0.1, 0, Math.PI * 2);
+  ctx.ellipse(lcx + blobW * 0.32, blobY + blobH * 0.62, mm * 2.4, mm * 0.85, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  const nameStr = (f.name.trim() || 'Your Child').toUpperCase();
+  const namePx = fitText(ctx, nameStr, blobW * 0.84, mm * 6.0, mm * 2.6, '700', displayFont);
+  ctx.font = fontSpec('700', namePx, displayFont);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(nameStr, lcx, blobY + mm * 0.15);
+  addHit('name', lcx - blobW / 2, blobY - blobH / 2, blobW, blobH);
+
+  // Bold dark solid write-in lines
+  const r0 = trimY + mm * 21.8;
+  const rg = mm * 4.7;
+  const lblPx = Math.max(mm * 1.9, mm * 2.2);
+  const drawSolidRow = (x: number, endX: number, y: number, lbl: string, val: string) => {
+    ctx.font = fontSpec('800', lblPx, bodyFont);
+    ctx.fillStyle = '#18181B';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    const fullLbl = `${lbl} :`;
+    ctx.fillText(fullLbl, x, y);
+    const sx = x + ctx.measureText(fullLbl).width + mm * 1.0;
+    ctx.strokeStyle = '#18181B';
+    ctx.lineWidth = Math.max(0.65, mm * 0.3);
+    ctx.beginPath(); ctx.moveTo(sx, y + mm * 0.35); ctx.lineTo(endX, y + mm * 0.35); ctx.stroke();
+    if (val.trim()) {
+      const vPx = fitText(ctx, val.trim(), Math.max(mm * 4, endX - sx - mm * 0.4), lblPx * 0.96, mm * 1.4, '700', bodyFont);
+      ctx.font = fontSpec('700', vPx, bodyFont);
+      ctx.fillStyle = '#0B4DA2';
+      ctx.fillText(val.trim(), sx + mm * 0.5, y - mm * 0.15);
+    }
+  };
+
+  drawSolidRow(lx, lx + lw, r0, f.classLabel || 'Std', f.showClass ? f.className : '');
+  const mid = lx + lw * 0.44;
+  drawSolidRow(lx, mid - mm * 1.6, r0 + rg, f.sectionLabel || 'Div', f.showSection ? f.section : '');
+  drawSolidRow(mid, lx + lw, r0 + rg, f.rollLabel || 'Roll No', f.showRollNo ? f.rollNo : '');
+  drawSolidRow(lx, lx + lw, r0 + rg * 2, f.subjectLabel || 'Subject', f.showSubject ? subjectText : '');
+  drawSolidRow(lx, lx + lw, r0 + rg * 3, 'School', f.showSchool ? f.school : '');
+  addHit('school', lx, r0 + rg * 3 - lblPx, lw, lblPx * 1.6);
+
+  // Friendly silly monster trio!
+  drawOrangeMonster(ctx, trimX + trimW * 0.25, trimY + trimH * 0.84, mm * 7.5);
+  if (hasPhoto) {
+    drawTealMonster(ctx, trimX + trimW * 0.595, trimY + trimH * 0.5, mm * 6.0);
+    drawYellowCyclops(ctx, trimX + trimW * 0.88, trimY + trimH * 0.83, mm * 6.6);
+  }
+
+  if (f.showQr && qrCanvas) {
+    const qrSize = Math.min(trimH * 0.22, mm * 10);
+    const qx = trimX + trimW * 0.43 - qrSize;
+    const qy = trimY + trimH - mm * 2.5 - qrSize;
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.roundRect(qx - mm * 0.5, qy - mm * 0.5, qrSize + mm, qrSize + mm, mm * 0.8); ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrCanvas, qx, qy, qrSize, qrSize);
+    ctx.restore();
+  }
+  return hitBoxes;
+}
+
+function drawPrincessFairyLabel(
+  ctx: CanvasRenderingContext2D,
+  opts: Parameters<typeof drawSignatureLabel>[1]
+): LabelHitBox[] {
+  const { tpl, project, portraitCanvas, subjectText, fullW, fullH, trimX, trimY, trimW, trimH, mm, qrCanvas } = opts;
+  const f = project.fields;
+  const hitBoxes: LabelHitBox[] = [];
+  const addHit = (region: LabelHitBox['region'], x: number, y: number, w: number, h: number) => {
+    hitBoxes.push({ region, x: x / fullW, y: y / fullH, w: w / fullW, h: h / fullH });
+  };
+  const displayFont = project.fontOverride === 'template' ? tpl.defaultFontDisplay : project.fontOverride;
+  const bodyFont = tpl.defaultFontBody;
+  const hasPhoto = f.showPhoto && Boolean(portraitCanvas);
+
+  // Pastel pink -> lilac -> sky cloud gradient
+  const bg = ctx.createLinearGradient(0, 0, fullW, fullH);
+  bg.addColorStop(0, '#E9D5FF');
+  bg.addColorStop(0.45, '#FCE7F3');
+  bg.addColorStop(1, '#BAE6FD');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, fullW, fullH);
+
+  // Rainbow arc peeking behind top-left portrait
+  drawRainbowArc(ctx, trimX + trimW * 0.14, trimY + trimH * 0.42, mm * 17);
+
+  // Soft white puffy cloud floor bottom
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  for (const [cx, cy, r] of [[0.08, 0.94, 14], [0.24, 0.98, 12], [0.78, 0.98, 13], [0.92, 0.92, 16]] as const) {
+    ctx.beginPath(); ctx.arc(trimX + trimW * cx, trimY + trimH * cy, mm * r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Left scalloped pearl circular photo frame
+  const pR = trimH * 0.275;
+  const pCx = trimX + trimW * 0.21;
+  const pCy = trimY + trimH * 0.49;
+  if (hasPhoto && portraitCanvas) {
+    // Scalloped outer lace ring
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#C084FC';
+    ctx.lineWidth = Math.max(0.6, mm * 0.28);
+    ctx.beginPath();
+    const lobes = 16;
+    for (let i = 0; i <= lobes * 8; i++) {
+      const a = (i / (lobes * 8)) * Math.PI * 2;
+      const rad = pR + mm * 1.45 + Math.cos(a * lobes) * mm * 0.6;
+      const px = pCx + Math.cos(a) * rad;
+      const py = pCy + Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(pCx, pCy, pR, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = project.photo.backdropColor || '#FDF2F8';
+    ctx.fillRect(pCx - pR, pCy - pR, pR * 2, pR * 2);
+    const { zoom, panX, panY, rotation, flipX } = project.photo;
+    ctx.translate(pCx + (panX / 100) * pR, pCy + (panY / 100) * pR);
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.scale(flipX ? -zoom : zoom, zoom);
+    ctx.drawImage(portraitCanvas, -pR, -pR, pR * 2, pR * 2);
+    ctx.restore();
+    addHit('photo', pCx - pR, pCy - pR, pR * 2, pR * 2);
+  }
+
+  // Greeting + bold fairytale name
+  const tx = trimX + (hasPhoto ? trimW * 0.365 : trimW * 0.14);
+  const tw = trimX + trimW * 0.81 - tx;
+  const centerX = tx + tw / 2;
+
+  ctx.fillStyle = '#6B21A8';
+  ctx.font = fontSpec('700', Math.max(mm * 2.0, trimH * 0.064), displayFont);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Hello! My Name is', centerX, trimY + mm * 3.2);
+
+  const nameStr = f.name.trim() || 'Your Child Name';
+  const nameRtl = RTL_REGEX.test(nameStr);
+  const namePx = fitText(ctx, nameStr, tw * 0.96, trimH * 0.165, mm * 3.0, '700', displayFont);
+  ctx.font = fontSpec('700', namePx, displayFont);
+  ctx.fillStyle = '#3B0764';
+  ctx.textAlign = nameRtl ? 'right' : 'center';
+  ctx.fillText(nameStr, nameRtl ? tx + tw : centerX, trimY + mm * 7.0);
+  addHit('name', tx, trimY + mm * 6.8, tw, namePx * 1.15);
+
+  // 4 stacked glossy white pill bars capped with colorful circular icon badges!
+  const pillItems: { kind: 'class' | 'roll' | 'subject' | 'school'; bg: string; lbl: string; val: string }[] = [
+    { kind: 'class', bg: '#7C3AED', lbl: `${f.classLabel || 'Class'} :`, val: f.showClass ? f.className : '' },
+    { kind: 'roll', bg: '#EC4899', lbl: `${f.sectionLabel || 'Section'} :`, val: f.showSection ? f.section : '' },
+    { kind: 'roll', bg: '#0EA5E9', lbl: `${f.rollLabel || 'Roll No'} :`, val: f.showRollNo ? f.rollNo : '' },
+    { kind: 'subject', bg: '#8B5CF6', lbl: `${f.subjectLabel || 'Subject'} :`, val: f.showSubject ? subjectText : '' },
+  ];
+
+  const pillStartY = trimY + mm * 16.8;
+  const pillH = mm * 4.4;
+  const pillGap = mm * 5.2;
+  const qrSize = f.showQr && qrCanvas ? Math.min(trimH * 0.21, mm * 10) : 0;
+  const pillW = tw - (qrSize ? qrSize + mm * 1.6 : 0);
+
+  pillItems.forEach((item, idx) => {
+    const py = pillStartY + idx * pillGap;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    ctx.strokeStyle = 'rgba(192,132,252,0.55)';
+    ctx.lineWidth = Math.max(0.5, mm * 0.2);
+    ctx.beginPath();
+    ctx.roundRect(tx, py, pillW, pillH, pillH / 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    drawFieldIconBadge(ctx, item.kind, tx + pillH * 0.45, py + pillH / 2, pillH * 0.48, { bg: item.bg });
+
+    ctx.font = fontSpec('700', mm * 2.05, bodyFont);
+    ctx.fillStyle = '#6D28D9';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const lx = tx + pillH * 1.15;
+    ctx.fillText(item.lbl, lx, py + pillH / 2 + mm * 0.08);
+    if (item.val.trim()) {
+      const vx = lx + ctx.measureText(item.lbl).width + mm * 1.4;
+      const vPx = fitText(ctx, item.val.trim(), Math.max(mm * 4, tx + pillW - vx - mm * 1.5), mm * 2.05, mm * 1.4, '700', bodyFont);
+      ctx.font = fontSpec('700', vPx, bodyFont);
+      ctx.fillStyle = '#1E1B4B';
+      ctx.fillText(item.val.trim(), vx, py + pillH / 2 + mm * 0.08);
+    }
+  });
+
+  // Sweeping bottom lavender School Ribbon Banner
+  const ribW = trimW * 0.56;
+  const ribH = mm * 6.0;
+  const ribCx = trimX + trimW * 0.5;
+  const ribY = trimY + trimH - mm * 5.6;
+  ctx.save();
+  ctx.fillStyle = '#DDD6FE';
+  ctx.strokeStyle = '#9333EA';
+  ctx.globalAlpha = 0.96;
+  ctx.lineWidth = Math.max(0.5, mm * 0.22);
+  ctx.beginPath();
+  ctx.roundRect(ribCx - ribW / 2, ribY - ribH / 2, ribW, ribH, mm * 1.8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  if (f.showSchool && f.school.trim()) {
+    const schPx = fitText(ctx, f.school.trim(), ribW - mm * 6, mm * 2.75, mm * 1.5, '700', displayFont);
+    ctx.font = fontSpec('700', schPx, displayFont);
+    ctx.fillStyle = '#4C1D95';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(f.school.trim(), ribCx, ribY + mm * 0.1);
+  }
+  addHit('school', ribCx - ribW / 2, ribY - ribH / 2, ribW, ribH);
+
+  // Foreground princess fairytale accents
+  drawGoldCrown(ctx, trimX + trimW * 0.78, trimY + mm * 7.8, mm * 5.0, 0.2);
+  drawButterfly(ctx, trimX + trimW * 0.24, trimY + mm * 9.8, mm * 4.4, -0.35);
+  drawButterfly(ctx, trimX + trimW * 0.9, trimY + mm * 8.4, mm * 5.4, 0.28);
+  drawCuteUnicorn(ctx, trimX + mm * 9.8, trimY + trimH - mm * 9.2, mm * 10.6, false);
+  drawFairyCastle(ctx, trimX + trimW * 0.9, trimY + trimH - mm * 13.0, mm * 12.2);
+
+  if (qrSize > 0 && qrCanvas) {
+    const qx = tx + tw - qrSize;
+    const qy = pillStartY + mm * 4;
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.roundRect(qx - mm * 0.5, qy - mm * 0.5, qrSize + mm, qrSize + mm, mm * 0.8); ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrCanvas, qx, qy, qrSize, qrSize);
+    ctx.restore();
+  }
+  return hitBoxes;
+}
+
 export function drawSignatureLabel(
   ctx: CanvasRenderingContext2D,
   opts: {
@@ -856,6 +1679,9 @@ export function drawSignatureLabel(
   }
 ): LabelHitBox[] {
   const { tpl, pal, project, portraitCanvas, subjectText, fullW, fullH, trimX, trimY, trimW, trimH, mm, qrCanvas } = opts;
+  if (tpl.id === 'unicorn-castle') return drawUnicornCastleLabel(ctx, opts);
+  if (tpl.id === 'monster-pop') return drawMonsterPopLabel(ctx, opts);
+  if (tpl.id === 'princess-fairy') return drawPrincessFairyLabel(ctx, opts);
   const f = project.fields;
   const hitBoxes: LabelHitBox[] = [];
   const addHit = (region: LabelHitBox['region'], x: number, y: number, w: number, h: number) => {

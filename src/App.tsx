@@ -1096,7 +1096,7 @@ export function App() {
             SlipCraft Studio — Kids Name Slip &amp; Exact-Size Sticker Sheet Maker
           </p>
           <p>
-            26 international themes • Individual &amp; School Bulk CSV modes • 100% client-side processing • Zero server uploads.
+            29 international themes • Individual &amp; School Bulk CSV modes • 100% client-side processing • Zero server uploads.
           </p>
         </div>
       </footer>
