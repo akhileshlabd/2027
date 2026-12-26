@@ -796,7 +796,7 @@ function makeSampleAvatarSvg(variant: 'maya' | 'arjun' | 'leo'): string {
 export const SAMPLE_AVATARS = [
   {
     id: 'maya',
-    label: 'Maya',
+    label: 'Dhwani',
     dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(makeSampleAvatarSvg('maya'))}`,
   },
   {
@@ -819,7 +819,7 @@ export const DEFAULT_PROJECT: ProjectState = {
   fontOverride: 'template',
   photo: {
     dataUrl: SAMPLE_AVATARS[0].dataUrl,
-    sourceName: 'Sample — Maya (upload your photo!)',
+    sourceName: 'Sample — Dhwani (upload your photo!)',
     style: 'original',
     outlineStrength: 45,
     brightness: 0,
@@ -836,7 +836,7 @@ export const DEFAULT_PROJECT: ProjectState = {
     flipX: false,
   },
   fields: {
-    name: 'Maya Patel',
+    name: 'Dhwani',
     className: 'Grade 3',
     section: 'A',
     rollNo: '14',

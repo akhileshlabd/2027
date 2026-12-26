@@ -668,7 +668,7 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
                       rows={3}
                       value={pasteText}
                       onChange={(e) => setPasteText(e.target.value)}
-                      placeholder={'Name,Class,Section,ID\nMaya Patel,Grade 3,A,14'}
+                      placeholder={'Name,Class,Section,ID\nDhwani,Grade 3,A,14'}
                       className="w-full rounded-lg border border-[var(--studio-border)] px-2 py-1.5 font-mono text-[11px]"
                     />
                     <button
@@ -775,7 +775,7 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
                   ...project,
                   fields: {
                     ...project.fields,
-                    name: bulk.rows[safeSampleIdx]?.name || 'Maya Patel',
+                    name: bulk.rows[safeSampleIdx]?.name || 'Dhwani',
                     className: bulk.rows[safeSampleIdx]?.className || 'Grade 3',
                     section: bulk.rows[safeSampleIdx]?.section || 'A',
                     rollNo: bulk.rows[safeSampleIdx]?.rollNo || '14',

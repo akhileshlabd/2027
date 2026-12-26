@@ -2,7 +2,7 @@ import type { BulkSettings, BulkStudentRow } from '../types';
 
 export const BULK_TEMPLATE_CSV = [
   'Name,Class,Section,ID,School,Subject,Phone,Year,Extra,Copies',
-  'Maya Patel,Grade 3,A,14,Greenfield International School,,+1 555-0194,2027,Blue House,2',
+  'Dhwani,Grade 3,A,14,Greenfield International School,,+1 555-0194,2027,Blue House,2',
   'Arjun Nair,Grade 3,A,15,Greenfield International School,,+1 555-0195,2027,Red House,2',
   'Sofia Garcia,Grade 3,B,04,Greenfield International School,,+1 555-0196,2027,Green House,2',
   'Liam O\'Connor,Grade 3,B,09,Greenfield International School,,+1 555-0197,2027,Yellow House,2',
@@ -11,7 +11,7 @@ export const BULK_TEMPLATE_CSV = [
 ].join('\n');
 
 export const SAMPLE_BULK_ROWS: BulkStudentRow[] = [
-  { id: 'r1', name: 'Maya Patel', className: 'Grade 3', section: 'A', rollNo: '14', school: 'Greenfield International School', subject: '', phone: '', year: '2027', extra: 'Blue House', copies: 2 },
+  { id: 'r1', name: 'Dhwani', className: 'Grade 3', section: 'A', rollNo: '14', school: 'Greenfield International School', subject: '', phone: '', year: '2027', extra: 'Blue House', copies: 2 },
   { id: 'r2', name: 'Arjun Nair', className: 'Grade 3', section: 'A', rollNo: '15', school: 'Greenfield International School', subject: '', phone: '', year: '2027', extra: 'Red House', copies: 2 },
   { id: 'r3', name: 'Sofia Garcia', className: 'Grade 3', section: 'B', rollNo: '04', school: 'Greenfield International School', subject: '', phone: '', year: '2027', extra: 'Green House', copies: 2 },
   { id: 'r4', name: 'Liam O’Connor', className: 'Grade 3', section: 'B', rollNo: '09', school: 'Greenfield International School', subject: '', phone: '', year: '2027', extra: 'Yellow House', copies: 2 },

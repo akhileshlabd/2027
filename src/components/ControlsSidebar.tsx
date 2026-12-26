@@ -601,7 +601,7 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
                 type="text"
                 value={project.fields.name}
                 onChange={(e) => onUpdateFields({ name: e.target.value })}
-                placeholder="e.g. Maya Patel"
+                placeholder="e.g. Dhwani"
                 className="w-full rounded-xl border border-[var(--studio-border)] bg-white px-3.5 py-2.5 text-sm font-bold"
               />
             </div>
