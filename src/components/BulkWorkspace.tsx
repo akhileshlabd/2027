@@ -450,11 +450,11 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[384px_minmax(0,1fr)] lg:items-start">
-      {/* Left Bulk Control Rail */}
+    <div className="grid gap-3 sm:gap-5 lg:grid-cols-[384px_minmax(0,1fr)] lg:items-start">
+      {/* Left Bulk Control Rail (below preview on mobile) */}
       <aside
         aria-label="School bulk controls"
-        className="studio-panel isolate-layout flex flex-col overflow-hidden rounded-2xl lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-108px)]"
+        className="studio-panel isolate-layout order-2 flex flex-col overflow-hidden rounded-2xl lg:order-1 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-108px)]"
       >
         <nav
           aria-label="Bulk workflow sections"
@@ -469,7 +469,7 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
                 type="button"
                 aria-current={active ? 'step' : undefined}
                 onClick={() => setTab(t.id)}
-                className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs font-bold transition ${
+                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[11px] font-bold transition sm:gap-1 sm:text-xs ${
                   active
                     ? 'bg-white text-[var(--brand-primary)] shadow-sm ring-1 ring-[var(--studio-border)]'
                     : 'text-[var(--studio-muted)] hover:bg-white/60 hover:text-[var(--studio-ink)]'
@@ -1029,38 +1029,40 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
         </div>
       </aside>
 
-      {/* Right Bulk Live Preview Stage */}
-      <div className="space-y-4">
+      {/* Right Bulk Live Preview Stage (above controls on mobile) */}
+      <div className="order-1 space-y-3 lg:order-2 lg:space-y-4">
         <section
           id="preview-stage"
           aria-label="Bulk print sheet preview"
           className="studio-panel isolate-layout flex flex-col overflow-hidden rounded-2xl"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--studio-border)] bg-white px-4 py-3">
-            <div role="tablist" aria-label="Bulk preview view" className="inline-flex rounded-xl bg-[#f1efe9] p-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-white px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
+            <div role="tablist" aria-label="Bulk preview view" className="grid w-full grid-cols-2 rounded-xl bg-[#f1efe9] p-0.5 sm:inline-flex sm:w-auto sm:p-1">
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'sheet'}
                 onClick={() => setViewMode('sheet')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-sm ${
                   viewMode === 'sheet' ? 'bg-white text-[var(--studio-ink)] shadow-sm' : 'text-[var(--studio-muted)]'
                 }`}
               >
-                <Grid className="h-3.5 w-3.5" aria-hidden="true" />
-                Bulk Sheet ({totalPages} {totalPages === 1 ? 'page' : 'pages'})
+                <Grid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Sheet ({totalPages}p)</span>
+                <span className="hidden sm:inline">Bulk Sheet ({totalPages} {totalPages === 1 ? 'page' : 'pages'})</span>
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'single'}
                 onClick={() => setViewMode('single')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold sm:text-sm ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-sm ${
                   viewMode === 'single' ? 'bg-white text-[var(--studio-ink)] shadow-sm' : 'text-[var(--studio-muted)]'
                 }`}
               >
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Single Slip
+                <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Slip</span>
+                <span className="hidden sm:inline">Single Slip</span>
               </button>
             </div>
 
@@ -1128,18 +1130,18 @@ export const BulkWorkspace: React.FC<BulkWorkspaceProps> = ({
             )}
           </div>
 
-          <div className="studio-grid-bg flex min-h-[420px] flex-1 flex-col items-center justify-center p-5 sm:p-8 lg:min-h-[540px]">
+          <div className="studio-grid-bg flex min-h-0 flex-1 flex-col items-center justify-center p-3 sm:p-6 lg:min-h-[540px] lg:p-8">
             {viewMode === 'sheet' ? (
               <canvas
                 ref={sheetCanvasRef}
                 aria-label={`Bulk print sheet page ${safePageIdx + 1}`}
-                className="max-h-[540px] w-auto max-w-full border border-zinc-300 bg-white shadow-[0_24px_60px_-22px_rgba(24,24,27,0.42)]"
+                className="max-h-[250px] w-auto max-w-full border border-zinc-300 bg-white shadow-[0_20px_48px_-20px_rgba(24,24,27,0.42)] sm:max-h-[420px] lg:max-h-[540px]"
               />
             ) : (
               <canvas
                 ref={singleCanvasRef}
                 aria-label="Single student slip preview"
-                className="max-h-[420px] w-auto max-w-full rounded-lg shadow-[0_22px_50px_-20px_rgba(24,24,27,0.38)]"
+                className="max-h-[210px] w-auto max-w-full rounded-lg shadow-[0_18px_38px_-18px_rgba(24,24,27,0.38)] sm:max-h-[340px] lg:max-h-[420px]"
               />
             )}
           </div>

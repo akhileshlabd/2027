@@ -38,6 +38,48 @@
     outline: 2px solid var(--brand-primary);
     outline-offset: 2px;
   }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Mobile-only ergonomics: safe areas, scroll clearance & preventing iOS Safari input auto-zoom */
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: 6.75rem;
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 639px) {
+  input[type='text'],
+  input[type='tel'],
+  input[type='number'],
+  input[type='email'],
+  input[type='url'],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.mobile-bottom-bar {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+.mobile-safe-pb {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .mobile-safe-pb {
+    padding-bottom: 0;
+  }
 }
 
 .tabular-nums {

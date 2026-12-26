@@ -562,49 +562,52 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
       className="studio-panel isolate-layout flex flex-col rounded-2xl overflow-hidden"
     >
       {/* Stage Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--studio-border)] bg-white px-4 py-3">
-        <div role="tablist" aria-label="Preview view" className="inline-flex rounded-xl bg-[#f1efe9] p-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-white px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
+        <div role="tablist" aria-label="Preview view" className="grid w-full grid-cols-3 rounded-xl bg-[#f1efe9] p-0.5 sm:inline-flex sm:w-auto sm:p-1">
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'single'}
             onClick={() => onViewModeChange('single')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition sm:min-h-0 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm ${
               viewMode === 'single'
                 ? 'bg-white text-[var(--studio-ink)] shadow-sm'
                 : 'text-[var(--studio-muted)] hover:text-[var(--studio-ink)]'
             }`}
           >
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Single Slip
+            <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Slip</span>
+            <span className="hidden sm:inline">Single Slip</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'mockup'}
             onClick={() => onViewModeChange('mockup')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition sm:min-h-0 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm ${
               viewMode === 'mockup'
                 ? 'bg-white text-[var(--studio-ink)] shadow-sm'
                 : 'text-[var(--studio-muted)] hover:text-[var(--studio-ink)]'
             }`}
           >
-            <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-            In Real Life
+            <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Mockup</span>
+            <span className="hidden sm:inline">In Real Life</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={viewMode === 'sheet'}
             onClick={() => onViewModeChange('sheet')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
+            className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition sm:min-h-0 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm ${
               viewMode === 'sheet'
                 ? 'bg-white text-[var(--studio-ink)] shadow-sm'
                 : 'text-[var(--studio-muted)] hover:text-[var(--studio-ink)]'
             }`}
           >
-            <Grid className="h-3.5 w-3.5" aria-hidden="true" />
-            Print Sheet ({sheetCountLabel})
+            <Grid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Sheet ({sheetCountLabel})</span>
+            <span className="hidden sm:inline">Print Sheet ({sheetCountLabel})</span>
           </button>
         </div>
 
@@ -695,11 +698,11 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
         </div>
       )}
 
-      {/* Main Canvas Stage */}
-      <div className="studio-grid-bg relative flex min-h-[400px] flex-1 flex-col items-center justify-center p-5 sm:p-8 lg:min-h-[540px]">
+      {/* Main Canvas Stage (compact on mobile so Step 1 sits right below it) */}
+      <div className="studio-grid-bg relative flex min-h-0 flex-1 flex-col items-center justify-center p-3 sm:p-6 lg:min-h-[540px] lg:p-8">
         {viewMode === 'single' ? (
-          <div className="flex flex-col items-center gap-3 w-full">
-            <div className="relative flex max-w-full items-center justify-center rounded-xl p-2">
+          <div className="flex flex-col items-center gap-2 w-full sm:gap-3">
+            <div className="relative flex max-w-full items-center justify-center rounded-xl p-1 sm:p-2">
               <canvas
                 ref={singleCanvasRef}
                 onPointerDown={handlePointerDown}
@@ -707,21 +710,23 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
                 onPointerUp={handlePointerUp}
                 onPointerCancel={() => (dragRef.current = null)}
                 aria-label={`Live preview of ${project.fields.name || 'child'} name slip`}
-                className="max-h-[440px] w-auto max-w-full rounded-lg shadow-[0_22px_50px_-20px_rgba(24,24,27,0.38)] touch-none cursor-grab active:cursor-grabbing"
+                className="max-h-[210px] w-auto max-w-full rounded-lg shadow-[0_18px_38px_-18px_rgba(24,24,27,0.38)] touch-none cursor-grab active:cursor-grabbing sm:max-h-[340px] lg:max-h-[440px]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-[var(--studio-muted)]">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[var(--studio-muted)] sm:gap-x-4 sm:text-xs">
               <span className="inline-flex items-center gap-1 font-medium">
                 <MousePointerClick className="h-3.5 w-3.5 text-[var(--brand-primary)]" aria-hidden="true" />
-                Click any text to edit
+                <span className="sm:hidden">Tap text to edit</span>
+                <span className="hidden sm:inline">Click any text to edit</span>
               </span>
               <span className="inline-flex items-center gap-1 font-medium">
                 <Move className="h-3.5 w-3.5" aria-hidden="true" />
-                Drag slip to pan photo
+                <span className="sm:hidden">Drag photo to move</span>
+                <span className="hidden sm:inline">Drag slip to pan photo</span>
               </span>
               {showGuides && layout.bleedMm > 0 && (
-                <span className="inline-flex items-center gap-1.5 font-medium text-rose-700">
+                <span className="hidden items-center gap-1.5 font-medium text-rose-700 sm:inline-flex">
                   <span className="inline-block h-2.5 w-2.5 rounded-sm border border-dashed border-rose-500 bg-rose-100" />
                   Pink = {layout.bleedMm} mm bleed
                 </span>
@@ -747,7 +752,7 @@ export const LivePreview: React.FC<LivePreviewProps> = ({
             <canvas
               ref={sheetCanvasRef}
               aria-label={`Full print sheet preview with ${sheetCountLabel} stickers`}
-              className="max-h-[540px] w-auto max-w-full border border-zinc-300 bg-white shadow-[0_24px_60px_-22px_rgba(24,24,27,0.42)]"
+              className="max-h-[260px] w-auto max-w-full border border-zinc-300 bg-white shadow-[0_20px_48px_-20px_rgba(24,24,27,0.42)] sm:max-h-[420px] lg:max-h-[540px]"
             />
             {project.sheet.showRuler && (
               <p className="text-[11px] font-medium text-[var(--studio-muted)]">

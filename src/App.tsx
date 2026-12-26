@@ -17,6 +17,7 @@ import {
   User,
   Users,
   MoreHorizontal,
+  ArrowRight,
 } from 'lucide-react';
 import type {
   AppMode,
@@ -702,38 +703,54 @@ export function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleTabSelect = (tab: StudioTab) => {
+    setActiveTab(tab);
+    if (window.innerWidth < 1024) {
+      setTimeout(() => scrollTo('controls-panel'), 40);
+    }
+  };
+
+  const nextMobileStep: { tab: StudioTab; label: string } | null =
+    activeTab === 'details'
+      ? { tab: 'photo', label: 'Photo' }
+      : activeTab === 'photo'
+        ? { tab: 'theme', label: 'Design' }
+        : activeTab === 'theme'
+          ? { tab: 'sheet', label: 'Print' }
+          : null;
+
   return (
-    <div className="min-h-screen flex flex-col pb-20 lg:pb-0">
-      {/* Sticky Top Studio Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--studio-border)] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
-              <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+    <div className="mobile-safe-pb min-h-screen flex flex-col">
+      {/* Sticky Top Studio Header (compact 2-row layout on mobile, unchanged on desktop) */}
+      <header className="sticky top-0 z-30 border-b border-[var(--studio-border)] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-2.5 sm:px-6 sm:py-2.5">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm sm:h-9 sm:w-9">
+              <Sparkles className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-base font-extrabold leading-tight tracking-tight text-[var(--studio-ink)] sm:text-lg">
+              <h1 className="text-[15px] font-extrabold leading-tight tracking-tight text-[var(--studio-ink)] sm:text-lg">
                 SlipCraft Studio
               </h1>
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--studio-muted)]">
+              <p className="hidden items-center gap-1.5 text-[11px] font-semibold text-[var(--studio-muted)] sm:flex">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                 100% Local • Exact-Size Print Studio
               </p>
             </div>
           </div>
 
-          {/* Clean Top Mode Switcher: Individual vs Bulk (Schools) */}
+          {/* Clean Mode Switcher: full-width 2-col row on mobile, inline pill on desktop */}
           <div
             role="tablist"
             aria-label="Workspace mode"
-            className="inline-flex rounded-xl border border-[var(--studio-border)] bg-[#f1efe9] p-1"
+            className="order-3 grid w-full grid-cols-2 rounded-xl border border-[var(--studio-border)] bg-[#f1efe9] p-0.5 lg:order-none lg:inline-flex lg:w-auto lg:p-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={appMode === 'individual'}
               onClick={() => handleModeSwitch('individual')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition ${
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition lg:min-h-0 lg:px-3.5 ${
                 appMode === 'individual'
                   ? 'bg-white text-[var(--brand-primary)] shadow-xs'
                   : 'text-[var(--studio-muted)] hover:text-[var(--studio-ink)]'
@@ -747,18 +764,19 @@ export function App() {
               role="tab"
               aria-selected={appMode === 'bulk'}
               onClick={() => handleModeSwitch('bulk')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition ${
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition lg:min-h-0 lg:px-3.5 ${
                 appMode === 'bulk'
                   ? 'bg-white text-[var(--brand-primary)] shadow-xs'
                   : 'text-[var(--studio-muted)] hover:text-[var(--studio-ink)]'
               }`}
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              Bulk (Schools)
+              <span className="sm:hidden">Schools (Bulk)</span>
+              <span className="hidden sm:inline">Bulk (Schools)</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {/* Undo / Redo */}
             <div className="inline-flex rounded-xl border border-[var(--studio-border)] bg-white p-0.5">
               <button
@@ -865,7 +883,7 @@ export function App() {
               type="button"
               onClick={() => (appMode === 'bulk' ? runExportBulkPdf() : runExportPdf())}
               disabled={Boolean(busyStatus)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
+              className="hidden items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[var(--brand-primary-hover)] disabled:opacity-60 lg:inline-flex"
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
               {appMode === 'bulk' ? 'Download Bulk PDF' : 'Download PDF'}
@@ -890,7 +908,7 @@ export function App() {
       </header>
 
       {/* Main Studio Workspace */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 sm:px-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 pt-3 sm:px-6 sm:pt-5">
         {appMode === 'bulk' ? (
           <Suspense
             fallback={
@@ -918,11 +936,11 @@ export function App() {
             />
           </Suspense>
         ) : (
-        <div className="grid gap-5 lg:grid-cols-[376px_minmax(0,1fr)] lg:items-start">
-          <div id="controls-panel">
+        <div className="grid gap-3 sm:gap-5 lg:grid-cols-[376px_minmax(0,1fr)] lg:items-start">
+          <div id="controls-panel" className="order-2 lg:order-1">
             <ControlsSidebar
               activeTab={activeTab}
-              onTabChange={setActiveTab}
+              onTabChange={handleTabSelect}
               project={project}
               layout={layout}
               portraitCanvas={portraitCanvas}
@@ -947,7 +965,7 @@ export function App() {
             />
           </div>
 
-          <div className="space-y-4">
+          <div className="order-1 space-y-3 lg:order-2 lg:space-y-4">
             <LivePreview
               project={project}
               layout={layout}
@@ -962,8 +980,8 @@ export function App() {
               onShareCard={runShareCard}
             />
 
-            {/* Quick action pills under stage */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--studio-border)] bg-white px-4 py-3 text-xs">
+            {/* Quick action pills under stage (desktop only so mobile Name step stays above the fold) */}
+            <div className="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--studio-border)] bg-white px-4 py-3 text-xs lg:flex">
               <div className="text-[var(--studio-muted)]">
                 <strong className="text-[var(--studio-ink)]">Ready for the sticker shop?</strong>{' '}
                 Tell the studio: <em>“Print at 100% / Actual Size”</em> &amp; verify with the <strong>50 mm ruler</strong>.
@@ -1001,35 +1019,58 @@ export function App() {
         <PrintGuideSection sheet={project.sheet} />
       </main>
 
-      {/* Mobile Sticky Bottom Action Bar (< lg) */}
+      {/* Mobile Sticky Thumb Action Bar (< lg) with safe-area padding */}
       <nav
         aria-label="Mobile quick actions"
-        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-[var(--studio-border)] bg-white/95 px-3 py-2.5 backdrop-blur-md lg:hidden"
+        className="mobile-bottom-bar no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-[var(--studio-border)] bg-white/95 pt-2.5 shadow-[0_-8px_24px_-12px_rgba(24,24,27,0.16)] backdrop-blur-md lg:hidden"
       >
-        <button
-          type="button"
-          onClick={() => scrollTo('controls-panel')}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] py-2 text-xs font-bold text-[var(--studio-ink)]"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          Edit
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollTo('preview-stage')}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] py-2 text-xs font-bold text-[var(--studio-ink)]"
-        >
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          Preview
-        </button>
+        {appMode === 'individual' && nextMobileStep ? (
+          <>
+            <button
+              type="button"
+              onClick={() => scrollTo('preview-stage')}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-xs font-bold text-[var(--studio-ink)] active:scale-[0.98]"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              Preview
+            </button>
+            <button
+              type="button"
+              onClick={() => handleTabSelect(nextMobileStep.tab)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-indigo-200 bg-[var(--brand-soft)] text-xs font-extrabold text-[var(--brand-primary)] active:scale-[0.98]"
+            >
+              {nextMobileStep.label}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => scrollTo('controls-panel')}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-xs font-bold text-[var(--studio-ink)] active:scale-[0.98]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('preview-stage')}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-xs font-bold text-[var(--studio-ink)] active:scale-[0.98]"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              Preview
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={() => (appMode === 'bulk' ? runExportBulkPdf() : runExportPdf())}
           disabled={Boolean(busyStatus)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] text-xs font-extrabold text-white shadow-sm active:scale-[0.98] disabled:opacity-50"
         >
           <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-          PDF
+          {appMode === 'bulk' ? 'Bulk PDF' : 'PDF'}
         </button>
       </nav>
 
@@ -1067,7 +1108,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-4 z-50 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl lg:bottom-5 lg:right-5"
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-50 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xl lg:bottom-5 lg:right-5"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
           {toast}

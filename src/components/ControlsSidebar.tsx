@@ -187,7 +187,7 @@ export const ControlsSidebar: React.FC<ControlsSidebarProps> = ({
               type="button"
               onClick={() => onTabChange(t.id)}
               aria-current={active ? 'step' : undefined}
-              className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-xs font-bold transition ${
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[11px] font-bold transition sm:gap-1 sm:py-2.5 sm:text-xs ${
                 active
                   ? 'bg-white text-[var(--brand-primary)] shadow-sm ring-1 ring-[var(--studio-border)]'
                   : 'text-[var(--studio-muted)] hover:bg-white/60 hover:text-[var(--studio-ink)]'

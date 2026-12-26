@@ -318,7 +318,7 @@ export const MockupPreview: React.FC<MockupPreviewProps> = ({
       <canvas
         ref={canvasRef}
         aria-label="Real-life mockup preview on notebook, water bottle, and pencil box"
-        className="max-h-[500px] w-auto max-w-full rounded-xl border border-zinc-200 shadow-[0_24px_56px_-22px_rgba(24,24,27,0.34)]"
+        className="max-h-[260px] w-auto max-w-full rounded-xl border border-zinc-200 shadow-[0_20px_48px_-20px_rgba(24,24,27,0.34)] sm:max-h-[390px] lg:max-h-[500px]"
       />
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
         <span className="text-[var(--studio-muted)]">
