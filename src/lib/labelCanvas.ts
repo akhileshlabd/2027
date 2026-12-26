@@ -8,6 +8,7 @@ import type {
   TemplateConfig,
 } from '../types';
 import { resolvePalette, resolveTemplate } from './presets';
+import { drawSignatureLabel, SIGNATURE_TEMPLATE_IDS } from './signatureThemes';
 
 const MULTILINGUAL_FALLBACK =
   '"Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Tamil", "Noto Sans Arabic", "Noto Sans SC", system-ui, sans-serif';
@@ -1082,6 +1083,16 @@ function drawTemplateBackdrop(
     // Minimal corner register tick
     ctx.fillStyle = pal.accent;
     ctx.fillRect(trimX + trimW - mm * 5, trimY + mm * 1.8, mm * 3.2, mm * 0.7);
+  } else if (SIGNATURE_TEMPLATE_IDS.has(tpl.id)) {
+    // Clean color-matched fallback backdrop for mini tags & round bottle badges
+    const grad = ctx.createLinearGradient(0, 0, fullW, fullH);
+    grad.addColorStop(0, pal.surfaceAlt);
+    grad.addColorStop(1, pal.primary);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, fullW, fullH);
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = Math.max(0.8, mm * 0.45);
+    ctx.strokeRect(trimX + mm * 0.6, trimY + mm * 0.6, trimW - mm * 1.2, trimH - mm * 1.2);
   } else {
     // Minimal Nordic Editorial
     ctx.fillStyle = pal.primary;
@@ -1281,6 +1292,25 @@ export function drawLabelToCanvas(
   const nameRtl = isRtlText(f.name);
   if ('direction' in ctx) {
     (ctx as CanvasRenderingContext2D & { direction?: string }).direction = nameRtl ? 'rtl' : 'ltr';
+  }
+
+  // Premium Signature themes (brush-splash & stitched cloud doodle layouts) on wide notebook slips
+  if (SIGNATURE_TEMPLATE_IDS.has(tpl.id) && !isRound && labelHMm > 36 && labelWMm / labelHMm >= 1.35) {
+    return drawSignatureLabel(ctx, {
+      tpl,
+      pal,
+      project,
+      portraitCanvas,
+      subjectText,
+      fullW,
+      fullH,
+      trimX,
+      trimY,
+      trimW,
+      trimH,
+      mm,
+      qrCanvas,
+    });
   }
 
   // Build ordered meta items from user's custom labels & order

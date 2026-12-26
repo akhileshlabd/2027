@@ -66,6 +66,11 @@ const TemplateMiniCard: React.FC<MiniCardProps> = ({
     >
       <div className="relative overflow-hidden rounded-lg bg-zinc-100">
         <canvas ref={ref} className="block aspect-[9/5] w-full" aria-hidden="true" />
+        {template.category === 'Signature' && !selected && (
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-extrabold leading-none tracking-wide text-zinc-950 shadow-xs">
+            ★ NEW
+          </span>
+        )}
         {selected && (
           <span className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--brand-primary)] text-white shadow">
             <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
@@ -90,7 +95,7 @@ const TemplateMiniCard: React.FC<MiniCardProps> = ({
   );
 };
 
-const CATEGORIES = ['All', 'Classic', 'Playful', 'Adventure', 'Modern', 'Sports & Tech'] as const;
+const CATEGORIES = ['All', 'Signature', 'Classic', 'Playful', 'Adventure', 'Modern', 'Sports & Tech'] as const;
 
 interface TemplateGalleryProps {
   project: ProjectState;

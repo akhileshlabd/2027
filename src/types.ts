@@ -19,6 +19,12 @@ export type FrameShape =
   | 'polaroid';
 
 export type TemplateId =
+  | 'blush-brush'
+  | 'study-doodle'
+  | 'winter-frost'
+  | 'unicorn-dream'
+  | 'space-hero'
+  | 'jungle-friends'
   | 'cosmic'
   | 'pastel-rainbow'
   | 'safari'
@@ -62,7 +68,7 @@ export interface TemplateConfig {
   id: TemplateId;
   name: string;
   tagline: string;
-  category: 'Playful' | 'Modern' | 'Classic' | 'Adventure' | 'Sports & Tech';
+  category: 'Signature' | 'Playful' | 'Modern' | 'Classic' | 'Adventure' | 'Sports & Tech';
   defaultFrame: FrameShape;
   defaultFontDisplay: string;
   defaultFontBody: string;

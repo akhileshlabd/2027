@@ -269,7 +269,7 @@ function renderPage(page) {
         ${footerPolicies}
         </nav>
         <p class="footer-brand">${SITE.name} — Kids Name Slip &amp; Exact-Size Sticker Sheet Maker</p>
-        <p class="footer-note">20 international themes • Individual &amp; School Bulk CSV modes • 100% client-side processing • Zero server uploads.</p>
+        <p class="footer-note">26 international themes • Individual &amp; School Bulk CSV modes • 100% client-side processing • Zero server uploads.</p>
       </div>
     </footer>
   </body>
@@ -310,7 +310,7 @@ const PAGES = [
           <p>Photos, background cutouts, QR codes, student rosters, and PDF generation run inside your browser tab.</p>
         </div>
         <div class="info-card">
-          <span class="stat-value">20</span>
+          <span class="stat-value">26</span>
           <h3>Art-directed themes</h3>
           <p>Playful illustrated themes plus 4 classic text-only crest templates tailored for schools and bulk printing.</p>
         </div>
@@ -530,7 +530,7 @@ const PAGES = [
     bodyHtml: `
       <h2>How the 4-step bulk workflow works</h2>
       <ol>
-        <li><strong>Pick a classic no-photo template:</strong> Choose from <em>Classic Crest</em>, <em>Scholar Ledger</em>, <em>Ribbon Banner</em>, or <em>Clean Typo</em> (or any of our 20 templates with photo turned off).</li>
+        <li><strong>Pick a classic no-photo template:</strong> Choose from <em>Classic Crest</em>, <em>Scholar Ledger</em>, <em>Ribbon Banner</em>, or <em>Clean Typo</em> (or any of our 26 templates with photo turned off).</li>
         <li><strong>Upload your CSV roster:</strong> Download our ready-to-use CSV template directly inside Bulk Mode, paste student names in Excel or Google Sheets, and drop the file back in.</li>
         <li><strong>Choose copies per student &amp; sheet size:</strong> Pack 1 full sheet per student, exact quantities (e.g., 10 or 12 slips per student), or pack different students consecutively to minimize sticker paper waste.</li>
         <li><strong>Verify &amp; export:</strong> Search or sort by Class/ID inside the roster editor, preview every page, and export either the full multi-page PDF, a single page PDF, or a crisp 300 DPI PNG sheet.</li>
@@ -924,7 +924,7 @@ google.com, ${pubId}, DIRECT, f08c47fec0942fa0
     name: `${SITE.name} — Kids Name Slip Maker`,
     short_name: SITE.shortName,
     description:
-      'Free client-side kids name slip and exact-size sticker sheet maker with 20 international themes, school bulk CSV mode, 300 DPI PDF export, and zero uploads.',
+      'Free client-side kids name slip and exact-size sticker sheet maker with 26 international themes, school bulk CSV mode, 300 DPI PDF export, and zero uploads.',
     start_url: '/',
     display: 'standalone',
     background_color: SITE.backgroundColor,
